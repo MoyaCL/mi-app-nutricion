@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Nutrición" />
   <meta name="theme-color" content="#000000" />
   <title>Plan Nutricional</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,9 +19,9 @@
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
             oled: '#000000',
-            surface: '#111113',
-            surfaceElev: '#19191D',
-            stroke: '#26262B'
+            surface: '#121214',
+            surfaceElev: '#1A1A1E',
+            stroke: '#27272D'
           }
         }
       }
@@ -30,14 +29,20 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { background-color: #000000; color: #F4F4F5; font-family: 'Inter', system-ui, sans-serif; }
+    body {
+      background-color: #000000;
+      color: #F4F4F5;
+      font-family: 'Inter', system-ui, sans-serif;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     input[type="range"] { -webkit-appearance: none; background: transparent; }
     input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: #27272A; }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none; height: 20px; width: 20px; border-radius: 999px;
-      background: #FFFFFF; margin-top: -7px; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      background: #FFFFFF; margin-top: -7px; box-shadow: 0 2px 8px rgba(0,0,0,0.65);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -62,7 +67,7 @@
     <!-- =====================================================================
          FASE 1A: BIENVENIDA / ACCESO DE CUENTA
     ====================================================================== -->
-    <section id="viewAuth" class="flex-1 flex flex-col justify-between px-5 pt-12 pb-8">
+    <section id="viewAuth" class="flex-1 flex flex-col justify-between px-5 pt-10 pb-8">
       <div class="space-y-4">
         <div class="w-12 h-12 rounded-2xl bg-surfaceElev border border-stroke flex items-center justify-center">
           <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -82,8 +87,8 @@
             <p class="text-[11px] text-zinc-400 mt-1">Pasos, entreno y % grasa</p>
           </div>
           <div class="rounded-2xl bg-surface border border-stroke p-3">
-            <p class="text-xs font-semibold text-white">Escáner IA</p>
-            <p class="text-[11px] text-zinc-400 mt-1">Código, etiqueta o plato</p>
+            <p class="text-xs font-semibold text-white">Etiquetas 100g</p>
+            <p class="text-[11px] text-zinc-400 mt-1">Códigos 780 y platos IA</p>
           </div>
           <div class="rounded-2xl bg-surface border border-stroke p-3">
             <p class="text-xs font-semibold text-white">Sin bloqueos</p>
@@ -92,12 +97,12 @@
         </div>
       </div>
 
-      <div class="space-y-3 pt-8">
+      <div class="space-y-2.5 pt-6">
         <button type="button" id="btnStartNewUser" class="w-full py-3.5 px-4 rounded-2xl bg-white text-black font-semibold text-sm active:scale-[0.99] transition">
           Comenzar cuestionario biométrico
         </button>
 
-        <div class="relative py-2 flex items-center justify-center">
+        <div class="relative py-1.5 flex items-center justify-center">
           <div class="border-t border-stroke w-full"></div>
           <span class="bg-oled px-3 text-[11px] text-zinc-500 uppercase tracking-wider">Ya tengo cuenta</span>
           <div class="border-t border-stroke w-full"></div>
@@ -118,7 +123,14 @@
           Continuar con Google
         </button>
 
-        <button type="button" data-login-provider="Demo" class="login-provider-btn w-full py-2.5 px-4 rounded-2xl text-zinc-400 hover:text-zinc-200 font-medium text-xs transition">
+        <button type="button" data-login-provider="Email" class="login-provider-btn w-full py-3 px-4 rounded-2xl bg-surfaceElev border border-stroke text-white font-medium text-sm flex items-center justify-center gap-2.5 active:scale-[0.99] transition">
+          <svg class="w-4 h-4 text-zinc-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          Continuar con Email
+        </button>
+
+        <button type="button" data-login-provider="Demo" class="login-provider-btn w-full py-2 px-4 rounded-2xl text-zinc-400 hover:text-zinc-200 font-medium text-xs transition">
           Explorar con cuenta de ejemplo
         </button>
       </div>
@@ -249,7 +261,6 @@
           </div>
         </div>
 
-        <!-- Ajuste manual + restauración rápida -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between text-[11px]">
             <span class="text-zinc-400">Ajuste fino (%)</span>
@@ -262,7 +273,6 @@
         <div class="pt-1 border-t border-stroke/70 space-y-2.5">
           <p class="text-[11px] text-zinc-400">Opcional: sube o toma fotos de tu cuerpo para estimar tu % de grasa</p>
           <div class="grid grid-cols-2 gap-2.5">
-            <!-- Foto Frente -->
             <div class="rounded-2xl bg-surfaceElev border border-stroke p-2.5 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-medium text-zinc-300">Foto frente</span>
@@ -283,7 +293,6 @@
               </div>
             </div>
 
-            <!-- Foto Perfil -->
             <div class="rounded-2xl bg-surfaceElev border border-stroke p-2.5 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-medium text-zinc-300">Foto perfil</span>
@@ -310,7 +319,7 @@
           </div>
         </div>
 
-        <!-- Pestaña opcional Avanzado (perímetros corporales) -->
+        <!-- Pestaña opcional Avanzado -->
         <div class="pt-1 border-t border-stroke/70">
           <button type="button" id="btnToggleAdvanced" class="w-full py-1.5 flex items-center justify-between text-xs font-medium text-zinc-300">
             <span>Avanzado (medidas, pliegues y clínica opcional)</span>
@@ -434,7 +443,7 @@
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" id="btnKcalMinus" class="w-8 h-8 rounded-xl bg-surfaceElev border border-stroke text-sm font-bold text-white">-</button>
-              <input id="inputDailyKcal" type="number" min="1100" max="6000" step="10" class="w-20 rounded-xl bg-surfaceElev border border-stroke py-1.5 text-center text-sm font-extrabold text-white focus:outline-none" />
+              <input id="inputDailyKcal" type="number" min="1100" max="6000" step="10" class="w-20 rounded-xl bg-surfaceElev border border-stroke py-1 text-center text-sm font-extrabold text-white focus:outline-none" />
               <button type="button" id="btnKcalPlus" class="w-8 h-8 rounded-xl bg-surfaceElev border border-stroke text-sm font-bold text-white">+</button>
             </div>
           </div>
@@ -544,7 +553,6 @@
             <p id="todayKcalRemaining" class="text-[11px] text-emerald-400 mt-1">Quedan 2.050 kcal disponibles</p>
           </div>
 
-          <!-- Anillo circular de calorías con botón + -->
           <button type="button" id="btnRingAddFood" class="relative w-16 h-16 flex items-center justify-center active:scale-95 transition" aria-label="Registrar alimento">
             <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
               <circle cx="32" cy="32" r="26" stroke="#26262B" stroke-width="6" fill="none" />
@@ -639,7 +647,7 @@
         </div>
       </div>
 
-      <!-- Tarjeta de Ayuno con fases metabólicas y recomendación personalizada -->
+      <!-- Tarjeta de Ayuno -->
       <div class="rounded-3xl bg-surface border border-stroke p-4 flex items-center justify-between gap-3">
         <div class="space-y-1">
           <div class="flex items-center gap-2">
@@ -656,24 +664,23 @@
     </section>
 
     <!-- =====================================================================
-         FASE 2B: ESCÁNER INTELIGENTE UNIFICADO (AUTO-DETECCIÓN + GALERÍA)
+         FASE 2B: ESCÁNER INTELIGENTE UNIFICADO (CHILE 780 + ETIQUETA 100g + IA)
     ====================================================================== -->
     <section id="viewScanner" class="hidden flex-1 px-4 pt-5 pb-8 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-[11px] uppercase tracking-wider text-zinc-500">Detección automática</p>
+          <p class="text-[11px] uppercase tracking-wider text-zinc-500">Detección automática · Chile 780</p>
           <h2 class="text-xl font-bold text-white">Escanear o elegir</h2>
         </div>
         <button type="button" id="btnCloseScanner" class="px-3 py-1.5 rounded-full bg-surfaceElev border border-stroke text-xs text-zinc-300">Volver</button>
       </div>
 
-      <!-- Visor principal unificado: Cámara en vivo + Galería + Auto-detección (Código, Etiqueta o Comida) -->
+      <!-- Visor principal unificado -->
       <div id="scanPanelAuto" class="rounded-3xl bg-surface border border-stroke p-3.5 space-y-3">
-        <div class="relative rounded-2xl overflow-hidden bg-black border border-stroke h-64 flex items-center justify-center">
+        <div class="relative rounded-2xl overflow-hidden bg-black border border-stroke h-60 flex items-center justify-center">
           <video id="unifiedScannerVideo" playsinline muted class="w-full h-full object-cover"></video>
           <img id="unifiedCapturedPreview" alt="Vista previa" class="hidden w-full h-full object-cover" />
 
-          <!-- Estado cuando la cámara no está activa -->
           <div id="unifiedCamPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center space-y-2 bg-zinc-950/90">
             <div class="w-11 h-11 rounded-2xl bg-surfaceElev border border-stroke flex items-center justify-center text-emerald-400">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -681,44 +688,61 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
               </svg>
             </div>
-            <p class="text-xs font-semibold text-white">Apunta a un código, etiqueta o plato</p>
-            <p class="text-[11px] text-zinc-400">Detecta automáticamente qué es sin cambiar de modo</p>
+            <p class="text-xs font-semibold text-white">Apunta al código 780..., tabla 100g o plato</p>
+            <p class="text-[11px] text-zinc-400">Lee exactamente la columna 100 g / 100 ml</p>
             <button type="button" id="btnRestartUnifiedCam" class="mt-1 px-3.5 py-1.5 rounded-xl bg-white text-black text-xs font-bold">Activar cámara</button>
           </div>
 
-          <!-- Marco de enfoque inteligente -->
           <div id="unifiedScanOverlay" class="hidden absolute inset-5 border border-white/30 rounded-2xl pointer-events-none overflow-hidden">
             <div class="w-full h-0.5 bg-emerald-400 shadow-[0_0_10px_#34d399] animate-scan"></div>
-            <span id="unifiedLiveBadge" class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-medium text-emerald-300 border border-emerald-500/30">
-              Buscando código o esperando captura...
+            <span id="unifiedLiveBadge" class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-[10px] font-medium text-emerald-300 border border-emerald-500/30">
+              Buscando código 780... o esperando captura
             </span>
           </div>
         </div>
 
-        <!-- Barra de acciones rápidas: Galería, Capturar/Analizar foto, Reanudar cámara -->
+        <!-- Barra de acciones rápidas -->
         <div class="grid grid-cols-3 gap-2">
           <label class="cursor-pointer rounded-2xl bg-surfaceElev border border-stroke py-2.5 px-2 text-center flex flex-col items-center justify-center gap-0.5 active:scale-95 transition">
             <span class="text-xs font-bold text-white">Galería</span>
-            <span class="text-[10px] text-zinc-400">Elegir imagen</span>
+            <span class="text-[10px] text-zinc-400">Elegir foto</span>
             <input id="inputUnifiedGallery" type="file" accept="image/*" class="hidden" />
           </label>
 
           <button type="button" id="btnCaptureUnifiedFrame" class="rounded-2xl bg-white text-black py-2.5 px-2 text-center flex flex-col items-center justify-center gap-0.5 active:scale-95 transition">
-            <span class="text-xs font-extrabold">Analizar foto</span>
-            <span class="text-[10px] opacity-75">Plato / Etiqueta</span>
+            <span class="text-xs font-extrabold">Leer foto</span>
+            <span class="text-[10px] opacity-75">Tabla / Plato</span>
           </button>
 
           <label class="cursor-pointer rounded-2xl bg-surfaceElev border border-stroke py-2.5 px-2 text-center flex flex-col items-center justify-center gap-0.5 active:scale-95 transition">
-            <span class="text-xs font-bold text-emerald-400">Cámara iOS</span>
-            <span class="text-[10px] text-zinc-400">Foto nativa</span>
+            <span class="text-xs font-bold text-emerald-400">Foto iPhone</span>
+            <span class="text-[10px] text-zinc-400">Alta nitidez</span>
             <input id="inputUnifiedNativeCam" type="file" accept="image/*" capture="environment" class="hidden" />
           </label>
         </div>
 
         <!-- Entrada rápida por código manual o texto libre -->
         <div class="flex gap-2">
-          <input id="inputUnifiedQuery" type="text" placeholder="Escribe código de barras o describe comida..." class="flex-1 rounded-2xl bg-surfaceElev border border-stroke px-3.5 py-2 text-xs text-white focus:outline-none" />
-          <button type="button" id="btnAnalyzeUnifiedQuery" class="px-3.5 py-2 rounded-2xl bg-emerald-500 text-black text-xs font-bold">Ir</button>
+          <input id="inputUnifiedQuery" type="text" placeholder="Código 780... o nombre de comida..." class="flex-1 rounded-2xl bg-surfaceElev border border-stroke px-3.5 py-2 text-xs text-white focus:outline-none" />
+          <button type="button" id="btnAnalyzeUnifiedQuery" class="px-3.5 py-2 rounded-2xl bg-emerald-500 text-black text-xs font-bold">Buscar</button>
+        </div>
+
+        <!-- Tarjeta contextual cuando un código 780... aún no está en la base -->
+        <div id="missingBarcodeBox" class="hidden rounded-2xl bg-amber-500/10 border border-amber-500/35 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-300">Código detectado: <span id="missingBarcodeValue" class="underline">780...</span></span>
+            <button type="button" id="btnDismissMissingBarcode" class="text-[11px] text-zinc-400">✕</button>
+          </div>
+          <p class="text-[11px] text-zinc-300">Este producto chileno aún no está en la base pública. Tómale foto a su tabla nutricional o ingrésala a mano para guardarlo para siempre:</p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer rounded-xl bg-white text-black py-2 text-center text-xs font-bold">
+              Foto a tabla 100g
+              <input id="inputMissingBarcodeLabelPhoto" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <button type="button" id="btnMissingBarcodeCreateManual" class="rounded-xl bg-surfaceElev border border-stroke py-2 text-xs font-semibold text-white">
+              Escribir tabla 100g
+            </button>
+          </div>
         </div>
 
         <!-- Accesos secundarios compactos -->
@@ -737,14 +761,14 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs font-semibold text-white">Crear comida en tu base personal</p>
-            <p class="text-[11px] text-zinc-400">Guarda el código y su tabla (por 100g) para futuros escaneos.</p>
+            <p class="text-[11px] text-zinc-400">Guarda el código 780... y su tabla por 100g/ml para futuros escaneos.</p>
           </div>
-          <button type="button" id="btnBackToAutoScanFromCreate" class="text-[11px] text-emerald-400 font-semibold">Volver a cámara</button>
+          <button type="button" id="btnBackToAutoScanFromCreate" class="text-[11px] text-emerald-400 font-semibold">Volver</button>
         </div>
 
         <div class="space-y-2.5">
           <div class="flex gap-2">
-            <input id="cfBarcode" type="text" inputmode="numeric" placeholder="Código de barras (opcional)" class="flex-1 rounded-2xl bg-surfaceElev border border-stroke px-3 py-2 text-xs text-white focus:outline-none" />
+            <input id="cfBarcode" type="text" inputmode="numeric" placeholder="Código de barras (ej. 780...)" class="flex-1 rounded-2xl bg-surfaceElev border border-stroke px-3 py-2 text-xs text-white focus:outline-none" />
             <button type="button" id="btnCfScanBarcode" class="px-3 py-2 rounded-2xl bg-zinc-800 border border-stroke text-[11px] font-semibold text-zinc-200">Escanear</button>
           </div>
 
@@ -754,39 +778,39 @@
 
           <div class="grid grid-cols-2 gap-2">
             <input id="cfName" type="text" placeholder="Nombre del producto *" class="rounded-2xl bg-surfaceElev border border-stroke px-3 py-2 text-xs text-white focus:outline-none" />
-            <input id="cfBrand" type="text" placeholder="Marca (opcional)" class="rounded-2xl bg-surfaceElev border border-stroke px-3 py-2 text-xs text-white focus:outline-none" />
+            <input id="cfBrand" type="text" placeholder="Marca (ej. Soprole, Colun)" class="rounded-2xl bg-surfaceElev border border-stroke px-3 py-2 text-xs text-white focus:outline-none" />
           </div>
 
-          <p class="text-[10px] uppercase tracking-wider text-zinc-500 pt-1">Valores por cada 100 g / 100 ml</p>
+          <p class="text-[10px] uppercase tracking-wider text-zinc-500 pt-1">Valores de la columna 100 g / 100 ml</p>
           <div class="grid grid-cols-2 gap-2">
             <div class="rounded-2xl bg-surfaceElev border border-stroke p-2.5">
-              <label class="text-[10px] text-zinc-400 block">Calorías (kcal) *</label>
-              <input id="cfKcal" type="number" step="0.1" placeholder="0" class="w-full bg-transparent text-sm font-bold text-white mt-0.5 focus:outline-none" />
+              <label class="text-[10px] text-zinc-400 block">Energía (kcal / 100g) *</label>
+              <input id="cfKcal" type="number" step="0.1" placeholder="Ej. 60" class="w-full bg-transparent text-sm font-bold text-white mt-0.5 focus:outline-none" />
             </div>
             <div class="rounded-2xl bg-surfaceElev border border-stroke p-2.5">
-              <label class="text-[10px] text-zinc-400 block">Porción habitual (g)</label>
+              <label class="text-[10px] text-zinc-400 block">1 Porción del envase (g/ml)</label>
               <input id="cfServing" type="number" value="100" class="w-full bg-transparent text-sm font-bold text-white mt-0.5 focus:outline-none" />
             </div>
             <div class="rounded-2xl bg-surfaceElev border border-stroke p-2.5">
-              <label class="text-[10px] text-zinc-400 block">Proteínas (g)</label>
+              <label class="text-[10px] text-zinc-400 block">Proteínas (g / 100g)</label>
               <input id="cfProt" type="number" step="0.1" placeholder="0" class="w-full bg-transparent text-sm font-bold text-sky-400 mt-0.5 focus:outline-none" />
             </div>
             <div class="rounded-2xl bg-surfaceElev border border-stroke p-2.5">
-              <label class="text-[10px] text-zinc-400 block">Carbohidratos (g)</label>
+              <label class="text-[10px] text-zinc-400 block">H. de C. disp. (g / 100g)</label>
               <input id="cfCarb" type="number" step="0.1" placeholder="0" class="w-full bg-transparent text-sm font-bold text-amber-400 mt-0.5 focus:outline-none" />
             </div>
             <div class="rounded-2xl bg-surfaceElev border border-stroke p-2.5">
-              <label class="text-[10px] text-zinc-400 block">Grasas totales (g)</label>
+              <label class="text-[10px] text-zinc-400 block">Grasa total (g / 100g)</label>
               <input id="cfFat" type="number" step="0.1" placeholder="0" class="w-full bg-transparent text-sm font-bold text-rose-400 mt-0.5 focus:outline-none" />
             </div>
             <div class="rounded-2xl bg-surfaceElev border border-stroke p-2.5">
-              <label class="text-[10px] text-zinc-400 block">Fibra (g)</label>
+              <label class="text-[10px] text-zinc-400 block">Fibra (g / 100g)</label>
               <input id="cfFiber" type="number" step="0.1" placeholder="0" class="w-full bg-transparent text-sm font-bold text-emerald-400 mt-0.5 focus:outline-none" />
             </div>
           </div>
 
           <button type="button" id="btnSaveCustomFood" class="w-full py-3 rounded-2xl bg-white text-black text-xs font-bold active:scale-[0.99] transition">
-            Guardar comida y usar ahora
+            Guardar producto y usar ahora
           </button>
         </div>
       </div>
@@ -795,41 +819,45 @@
       <div id="scanPanelCatalog" class="hidden rounded-3xl bg-surface border border-stroke p-4 space-y-3">
         <div class="flex items-center justify-between">
           <p class="text-xs font-semibold text-white">Tus alimentos guardados</p>
-          <button type="button" id="btnBackToAutoScanFromCatalog" class="text-[11px] text-emerald-400 font-semibold">Volver a cámara</button>
+          <button type="button" id="btnBackToAutoScanFromCatalog" class="text-[11px] text-emerald-400 font-semibold">Volver</button>
         </div>
-        <input id="inputCatalogSearch" type="text" placeholder="Buscar en tus alimentos guardados..." class="w-full rounded-2xl bg-surfaceElev border border-stroke px-3.5 py-2.5 text-xs text-white focus:outline-none" />
+        <input id="inputCatalogSearch" type="text" placeholder="Buscar por nombre, marca o código 780..." class="w-full rounded-2xl bg-surfaceElev border border-stroke px-3.5 py-2.5 text-xs text-white focus:outline-none" />
         <div id="customCatalogList" class="space-y-2 max-h-72 overflow-y-auto no-scrollbar"></div>
       </div>
 
-      <!-- TARJETA DE VALIDACIÓN Y FEEDBACK NUTRICIONAL COMPLETO -->
+      <!-- TARJETA DE VALIDACIÓN, CORRECCIÓN 100G Y FEEDBACK NUTRICIONAL -->
       <div id="scannedDraftCard" class="hidden rounded-3xl bg-surface border border-emerald-500/40 p-4 space-y-3.5">
         <div class="flex items-start justify-between gap-2">
-          <div>
-            <span id="draftSourceTag" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold">Detectado</span>
-            <h3 id="draftFoodName" class="text-base font-bold text-white mt-1">--</h3>
-            <p id="draftFoodBrand" class="text-[11px] text-zinc-400">--</p>
+          <div class="flex-1">
+            <div class="flex items-center gap-1.5">
+              <span id="draftSourceTag" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold">Detectado</span>
+              <span id="draftBarcodeTag" class="hidden px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 text-[10px]">780...</span>
+            </div>
+            <input id="inputDraftFoodName" type="text" placeholder="Nombre del producto" class="w-full bg-transparent border-b border-stroke/80 focus:border-emerald-400 text-base font-bold text-white mt-1.5 pb-0.5 focus:outline-none" />
+            <p id="draftFoodBrand" class="text-[11px] text-zinc-400 mt-0.5">--</p>
           </div>
-          <div class="text-right">
+          <div class="text-right shrink-0">
             <span class="text-[10px] text-zinc-400 block">Calidad</span>
             <span id="draftScoreBadge" class="inline-block px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">85 / 100</span>
           </div>
         </div>
 
-        <!-- Ajuste rápido de gramos -->
+        <!-- Ajuste rápido de gramos / ml + porción detectada del envase -->
         <div class="rounded-2xl bg-surfaceElev border border-stroke p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-zinc-300">Cantidad (gramos / ml)</span>
+            <span class="text-xs font-medium text-zinc-300">Cantidad consumida (g / ml)</span>
             <input id="inputDraftGrams" type="number" min="1" max="3000" value="100" class="w-20 rounded-xl bg-black border border-stroke py-1 text-center text-sm font-extrabold text-white focus:outline-none" />
           </div>
-          <div class="flex gap-1.5">
+          <div class="flex gap-1.5 flex-wrap">
+            <button type="button" id="btnDraftServingChip" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300">Porción: 100g</button>
             <button type="button" data-quick-grams="50" class="quick-gram-btn flex-1 py-1 rounded-lg bg-zinc-800 text-[11px] text-zinc-300">50g</button>
             <button type="button" data-quick-grams="100" class="quick-gram-btn flex-1 py-1 rounded-lg bg-zinc-800 text-[11px] text-zinc-300">100g</button>
-            <button type="button" data-quick-grams="150" class="quick-gram-btn flex-1 py-1 rounded-lg bg-zinc-800 text-[11px] text-zinc-300">150g</button>
+            <button type="button" data-quick-grams="200" class="quick-gram-btn flex-1 py-1 rounded-lg bg-zinc-800 text-[11px] text-zinc-300">200g</button>
             <button type="button" data-quick-grams="250" class="quick-gram-btn flex-1 py-1 rounded-lg bg-zinc-800 text-[11px] text-zinc-300">250g</button>
           </div>
         </div>
 
-        <!-- Macros calculados -->
+        <!-- Macros calculados para la cantidad elegida -->
         <div class="grid grid-cols-4 gap-2 text-center">
           <div class="rounded-2xl bg-surfaceElev p-2">
             <p class="text-[10px] text-zinc-400">Calorías</p>
@@ -849,7 +877,37 @@
           </div>
         </div>
 
-        <!-- Desglose de micronutrientes e insight inteligente -->
+        <!-- Desplegable para corregir tabla base por 100 g / 100 ml si es necesario -->
+        <div class="rounded-2xl bg-surfaceElev/60 border border-stroke/80 px-3 py-2">
+          <button type="button" id="btnToggleEditDraftPer100" class="w-full flex items-center justify-between text-[11px] font-medium text-zinc-300">
+            <span>Tabla base: <span id="draftBase100Summary" class="text-white font-semibold">0 kcal</span> por 100g/ml (toca para corregir)</span>
+            <span class="text-zinc-500">▾</span>
+          </button>
+          <div id="editDraftPer100Drawer" class="hidden pt-2.5 grid grid-cols-5 gap-1.5 text-center">
+            <div>
+              <label class="text-[9px] text-zinc-400 block">Kcal/100</label>
+              <input id="editDraftKcal100" type="number" step="0.1" class="w-full rounded-lg bg-black border border-stroke py-1 text-center text-xs font-bold text-white" />
+            </div>
+            <div>
+              <label class="text-[9px] text-sky-400 block">Prot/100</label>
+              <input id="editDraftProt100" type="number" step="0.1" class="w-full rounded-lg bg-black border border-stroke py-1 text-center text-xs font-bold text-sky-300" />
+            </div>
+            <div>
+              <label class="text-[9px] text-amber-400 block">Carb/100</label>
+              <input id="editDraftCarb100" type="number" step="0.1" class="w-full rounded-lg bg-black border border-stroke py-1 text-center text-xs font-bold text-amber-300" />
+            </div>
+            <div>
+              <label class="text-[9px] text-rose-400 block">Gras/100</label>
+              <input id="editDraftFat100" type="number" step="0.1" class="w-full rounded-lg bg-black border border-stroke py-1 text-center text-xs font-bold text-rose-300" />
+            </div>
+            <div>
+              <label class="text-[9px] text-emerald-400 block">Fibr/100</label>
+              <input id="editDraftFiber100" type="number" step="0.1" class="w-full rounded-lg bg-black border border-stroke py-1 text-center text-xs font-bold text-emerald-300" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose de micronutrientes -->
         <div class="grid grid-cols-4 gap-1.5 text-center text-[10px] text-zinc-400 bg-surfaceElev/50 rounded-2xl p-2">
           <div>Fibra: <span id="draftFiberOut" class="text-zinc-200 font-semibold">0g</span></div>
           <div>Sodio: <span id="draftSodiumOut" class="text-zinc-200 font-semibold">0mg</span></div>
@@ -861,9 +919,14 @@
           Aporte equilibrado para tu objetivo diario.
         </p>
 
-        <button type="button" id="btnConfirmAddDraft" class="w-full py-3 rounded-2xl bg-emerald-500 text-black text-xs font-extrabold active:scale-[0.99] transition">
-          Agregar al registro del día
-        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnSaveDraftToCatalog" class="py-3 rounded-2xl bg-surfaceElev border border-stroke text-zinc-200 text-xs font-bold active:scale-[0.99] transition">
+            Guardar en Mis comidas
+          </button>
+          <button type="button" id="btnConfirmAddDraft" class="py-3 rounded-2xl bg-emerald-500 text-black text-xs font-extrabold active:scale-[0.99] transition">
+            Agregar al día
+          </button>
+        </div>
       </div>
     </section>
 
@@ -889,7 +952,6 @@
           <button type="button" id="btnEditBiometrics" class="px-3 py-1.5 rounded-xl bg-white text-black text-xs font-bold">Editar</button>
         </div>
 
-        <!-- Progreso actual y recalibración rápida de peso -->
         <div class="pt-2 border-t border-stroke/70 flex items-center justify-between gap-2">
           <div>
             <p class="text-[11px] text-zinc-400">Cambio acumulado: <span id="settingsProgressDelta" class="text-emerald-400 font-semibold">--</span></p>
@@ -1003,7 +1065,7 @@
       <div class="rounded-3xl bg-surface border border-stroke p-4 space-y-3">
         <div>
           <p class="text-xs font-semibold text-white">Usar en tu iPhone (Gratis)</p>
-          <p class="text-[11px] text-zinc-400 mt-0.5">Guarda este archivo en Netlify Drop o GitHub Pages, ábrelo en Safari y pulsa <span class="text-zinc-200 font-semibold">Compartir → Agregar a inicio</span>.</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Guarda este archivo como <span class="text-zinc-200 font-semibold">index.html</span> en GitHub Pages, ábrelo en Safari y pulsa <span class="text-zinc-200 font-semibold">Compartir → Agregar a inicio</span>.</p>
         </div>
 
         <div class="space-y-1.5 pt-2 border-t border-stroke/70">
@@ -1062,33 +1124,40 @@
     const $ = (id) => document.getElementById(id);
     const STORAGE_KEY_PREFIX = 'nutri_minimal_app_v1_';
 
-    // Base de productos incluidos por defecto + catálogo personalizado del usuario
+    let unifiedLoopId = null;
+    let unifiedStream = null;
+    let cfStream = null;
+    let draftFood = null;
+    let fastingIntervalId = null;
+    let lastPendingBarcode = '';
+
+    // Base inicial con productos chilenos (780...) e internacionales
     const DEFAULT_CATALOG = [
       {
         barcode: '7802900001122',
         name: 'Yogurt Proteico Natural',
-        brand: 'Lácteos',
+        brand: 'Lácteos Chile',
         servingGrams: 150,
-        kcalPer100: 68,
-        protPer100: 10.2,
-        carbPer100: 4.5,
-        fatPer100: 0.9,
+        kcalPer100: 60,
+        protPer100: 10.0,
+        carbPer100: 4.2,
+        fatPer100: 0.4,
         fiberPer100: 0.0,
-        sodiumMgPer100: 48,
-        potassiumMgPer100: 165,
+        sodiumMgPer100: 45,
+        potassiumMgPer100: 160,
         ironMgPer100: 0.1
       },
       {
-        barcode: '5449000000996',
-        name: 'Bebida Gaseosa Clásica',
-        brand: 'Refresco',
-        servingGrams: 330,
-        kcalPer100: 42,
+        barcode: '7801610001226',
+        name: 'Bebida Gaseosa Sin Azúcar',
+        brand: 'Refrescos Chile',
+        servingGrams: 350,
+        kcalPer100: 0.4,
         protPer100: 0.0,
-        carbPer100: 10.6,
+        carbPer100: 0.0,
         fatPer100: 0.0,
         fiberPer100: 0.0,
-        sodiumMgPer100: 10,
+        sodiumMgPer100: 12,
         potassiumMgPer100: 2,
         ironMgPer100: 0.0
       },
@@ -1109,13 +1178,7 @@
     ];
 
     let appState = null;
-    let fastedTick = null;
     let lastDetectedBarcodeTs = 0;
-    let unifiedLoopId = null;
-    let unifiedStream = null;
-    let cfStream = null;
-    let draftFood = null;
-    let fastingIntervalId = null;
 
     function getActiveGeminiApiKey() {
       return (appState && appState.settings && appState.settings.userGeminiKey) || localStorage.getItem('user_gemini_free_key') || '';
@@ -1143,10 +1206,7 @@
     function ensureDayLog(dateStr) {
       if (!appState.dailyLogs) appState.dailyLogs = {};
       if (!appState.dailyLogs[dateStr]) {
-        appState.dailyLogs[dateStr] = {
-          waterMl: 0,
-          meals: []
-        };
+        appState.dailyLogs[dateStr] = { waterMl: 0, meals: [] };
       }
       return appState.dailyLogs[dateStr];
     }
@@ -1166,11 +1226,11 @@
       dot.className = `w-2 h-2 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
       banner.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 2600);
+      window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 2800);
     }
 
     function createDefaultStateForAccount(provider) {
-      const isPersonalAccount = provider === 'Apple' || provider === 'Google';
+      const isPersonalAccount = provider === 'Apple' || provider === 'Google' || provider === 'Email';
       return {
         account: {
           provider,
@@ -1262,22 +1322,12 @@
               {
                 name: 'Yogurt Proteico Natural',
                 grams: 200,
-                kcal: 136,
-                prot: 20.4,
-                carb: 9.0,
-                fat: 1.8,
+                kcal: 120,
+                prot: 20.0,
+                carb: 8.4,
+                fat: 0.8,
                 fiber: 0,
-                score: 88
-              },
-              {
-                name: 'Avena Integral en Hojuelas',
-                grams: 80,
-                kcal: 303,
-                prot: 10.6,
-                carb: 54.2,
-                fat: 5.2,
-                fiber: 8.1,
-                score: 94
+                score: 90
               }
             ]
           },
@@ -1302,7 +1352,10 @@
           : [
               { date: 'Inicio', weight: 72.0 },
               { date: 'Hoy', weight: 68.0 }
-            ]
+            ],
+        settings: {
+          userGeminiKey: localStorage.getItem('user_gemini_free_key') || ''
+        }
       };
     }
 
@@ -1310,9 +1363,7 @@
       if (!appState) return;
       try {
         localStorage.setItem(STORAGE_KEY_PREFIX + appState.account.provider, JSON.stringify(appState));
-      } catch (e) {
-        // Ignorar límite de cuota si se suben fotos muy pesadas
-      }
+      } catch (e) {}
     }
 
     function loadAccount(provider) {
@@ -1322,7 +1373,6 @@
           appState = JSON.parse(raw);
           const todayStr = getLocalDateStr(0);
           if (!appState.dailyLogs) appState.dailyLogs = {};
-          // Migrar datos previos de appState.today si existían
           if (appState.today && appState.today.date && !appState.dailyLogs[appState.today.date]) {
             appState.dailyLogs[appState.today.date] = {
               waterMl: appState.today.waterMl || 0,
@@ -1335,6 +1385,7 @@
             appState.today = { date: todayStr, waterMl: 0, meals: [], fastingActive: false, fastingStartTs: null };
           }
           appState.today.date = todayStr;
+          if (!appState.settings) appState.settings = { userGeminiKey: localStorage.getItem('user_gemini_free_key') || '' };
           return;
         } catch (e) {}
       }
@@ -1342,7 +1393,7 @@
       saveAppState();
     }
 
-    // Cálculo fisiológico completo (TMB, TDEE, % grasa, semáforo y macros seguros)
+    // Cálculo fisiológico completo
     function computePhysiologyAndTargets() {
       const p = appState.profile;
       const w = Math.max(35, Number(p.currentWeightKg) || 70);
@@ -1350,7 +1401,6 @@
       const age = Math.max(14, Number(p.age) || 25);
       const targetW = Math.max(35, Number(p.targetWeightKg) || w);
 
-      // 1. Porcentaje de grasa corporal (prioridad: DEXA -> pliegues -> perímetros -> fotos -> fórmula biométrica)
       const dexaBf = Number(p.dexaBf);
       const f1 = Number(p.fold1Mm);
       const f2 = Number(p.fold2Mm);
@@ -1417,7 +1467,6 @@
       const fatMass = w - leanMass;
       const targetBfPct = Math.max(6, Math.min(45, bodyFatPct + ((targetW - w) / w) * 78));
 
-      // 2. TMB (Calorimetría directa o Katch-McArdle + Mifflin-St Jeor) y TDEE separado
       const mifflin = p.sex === 'male'
         ? (10 * w + 6.25 * h - 5 * age + 5)
         : (10 * w + 6.25 * h - 5 * age - 161);
@@ -1441,7 +1490,6 @@
 
       const tdee = Math.round((bmr * 1.12 + stepsBonus + exerciseDaily) * sleepFactor * metabolicMult);
 
-      // 3. Objetivo y semáforo de ritmo en tiempo real
       const deltaKg = targetW - w;
       const absDelta = Math.abs(deltaKg);
       const goalType = p.goalType || (deltaKg < -0.15 ? 'fat_loss' : deltaKg > 0.15 ? 'muscle_gain' : 'maintain');
@@ -1526,12 +1574,11 @@
       const recommendedKcal = Math.round(Math.max(minSafeKcal, Math.min(5500, tdee + dailyEnergyDelta)));
       const targetKcal = p.customKcalOverride ? Math.round(Number(p.dailyKcal) || recommendedKcal) : recommendedKcal;
 
-      // Si el usuario modificó manualmente las calorías objetivo, recalcular las semanas y el semáforo en base a esas calorías
       let effectiveWeeks = weeks;
       let effectiveWeeklyRateKg = weeklyRateKg;
       let effectiveWeeklyPct = weeklyPct;
       if (p.customKcalOverride && absDelta > 0.1 && !isMaintain) {
-        const netDailyDiff = targetKcal - tdee; // negativo = déficit, positivo = superávit
+        const netDailyDiff = targetKcal - tdee;
         if (isLoss || (isRecomp && deltaKg < -0.1)) {
           const dailyDeficit = Math.max(80, -netDailyDiff);
           effectiveWeeklyRateKg = (dailyDeficit * 7) / 7700;
@@ -1584,7 +1631,6 @@
         }
       }
 
-      // 4. Macros en porcentajes autoregulados al 100% dentro de rangos fisiológicos seguros
       const protMin = Math.round(w * 1.2);
       const protMax = Math.round(w * 2.8);
       const fatMin = Math.round(w * 0.5);
@@ -1627,7 +1673,6 @@
       const carbGrams = Math.round((targetKcal * (carbPct / 100)) / 4);
       const fatGrams = Math.round((targetKcal * (fatPct / 100)) / 9);
 
-      // 5. Fibra ideal, Agua recomendada y Ayuno personalizado por cuenta y objetivo
       const baseFiber = (targetKcal / 1000) * 14.5;
       const goalFiberAdj = isLoss ? 4 : isRecomp ? 3 : isGain ? 2 : 0;
       const metabolicFiberAdj = p.metabolicContext === 'insulin_res' ? 4 : 0;
@@ -1709,11 +1754,7 @@
         waterGoalMl,
         recommendedFastingHours,
         fastingReason,
-        fastingGoalHours,
-        protMin,
-        protMax,
-        fatMin,
-        fatMax
+        fastingGoalHours
       };
     }
 
@@ -1954,7 +1995,6 @@
       $('protGoal').textContent = calc.protGrams;
       $('protBar').style.width = `${Math.min(100, (totals.prot / Math.max(1, calc.protGrams)) * 100)}%`;
 
-      // Comidas registradas en la fecha seleccionada
       const listEl = $('todayMealsList');
       if (meals.length === 0) {
         listEl.innerHTML = `<p class="text-xs text-zinc-500 py-2">Sin comidas registradas en esta fecha. Pulsa + para añadir o editar.</p>`;
@@ -1976,7 +2016,6 @@
           .join('');
       }
 
-      // Agua personalizada por cuenta
       const waterNow = dayLog.waterMl || 0;
       const waterGoal = calc.waterGoalMl;
       $('waterNowOut').textContent = waterNow.toLocaleString('es-CL');
@@ -1996,7 +2035,6 @@
         })
         .join('');
 
-      // Puntuación nutricional y logros
       const avgScore = meals.length > 0 ? Math.round(totals.scoreSum / meals.length) : null;
       $('nutritionScoreVal').textContent = avgScore !== null ? avgScore : '--';
       $('nutritionScoreLabel').textContent =
@@ -2017,13 +2055,11 @@
         )
         .join('');
 
-      // Fibra personalizada
       $('fiberNowOut').textContent = Math.round(totals.fiber);
       $('fiberGoalOut').textContent = calc.fiberGoal;
       $('fiberPersonalReason').textContent = calc.fiberReason;
       $('fiberBar').style.width = `${Math.min(100, (totals.fiber / Math.max(1, calc.fiberGoal)) * 100)}%`;
 
-      // Ayuno personalizado
       $('fastingGoalHoursOut').textContent = calc.fastingGoalHours;
       $('fastingRecommendedTag').textContent = `Sugerido: ${calc.recommendedFastingHours}h`;
       updateFastingDisplay();
@@ -2078,7 +2114,6 @@
 
       $('inputRecalibrateWeight').value = p.currentWeightKg;
 
-      // Macros en % autoregulados al 100% dentro de rangos aceptables + gramos editables
       $('sliderMacroProt').min = calc.protPctMin;
       $('sliderMacroProt').max = calc.protPctMax;
       $('sliderMacroProt').value = calc.protPct;
@@ -2115,7 +2150,6 @@
       $('suggestedFastingOut').textContent = `Sugerido: ${calc.recommendedFastingHours}h (${calc.fastingReason})`;
       $('settingsFiberGoalOut').textContent = `${calc.fiberGoal} g / día`;
 
-      // Lista de días registrados para inspección/edición rápida
       const logsListEl = $('dailyLogsHistoryList');
       const sortedDates = Object.keys(appState.dailyLogs || {}).sort().reverse();
       if (sortedDates.length === 0) {
@@ -2141,7 +2175,6 @@
           .join('');
       }
 
-      // Historial de peso
       const hist = appState.weightHistory || [];
       const chartEl = $('weightHistoryChart');
       const listEl = $('weightHistoryList');
@@ -2181,7 +2214,7 @@
     }
 
     // =========================================================================
-    // ESCÁNER DE CÓDIGO DE BARRAS, IA Y CREAR COMIDA
+    // ESCÁNER CHILE 780, TABLA NUTRICIONAL 100G EXACTA Y CATÁLOGO PERSONAL
     // =========================================================================
     function computeQualityScore(item) {
       let score = 74;
@@ -2194,27 +2227,65 @@
 
     function openDraftFood(foodObj, sourceLabel = 'Detectado') {
       draftFood = { ...foodObj };
+      if (!draftFood.barcode && lastPendingBarcode) {
+        draftFood.barcode = lastPendingBarcode;
+      }
+      $('missingBarcodeBox').classList.add('hidden');
       $('scannedDraftCard').classList.remove('hidden');
       $('draftSourceTag').textContent = sourceLabel;
-      $('draftFoodName').textContent = draftFood.name;
+
+      const bcTag = $('draftBarcodeTag');
+      if (draftFood.barcode) {
+        bcTag.textContent = draftFood.barcode;
+        bcTag.classList.remove('hidden');
+      } else {
+        bcTag.classList.add('hidden');
+      }
+
+      $('inputDraftFoodName').value = draftFood.name || 'Producto escaneado';
       $('draftFoodBrand').textContent = draftFood.brand || (draftFood.barcode ? `Código: ${draftFood.barcode}` : 'Alimento');
-      const score = computeQualityScore(draftFood);
-      draftFood.score = score;
-      $('draftScoreBadge').textContent = `${score} / 100`;
-      $('inputDraftGrams').value = draftFood.servingGrams || 100;
+
+      const serving = Number(draftFood.servingGrams) || 100;
+      const servingChip = $('btnDraftServingChip');
+      if (serving !== 100 && serving > 0) {
+        servingChip.textContent = `Porción: ${serving}g/ml`;
+        servingChip.classList.remove('hidden');
+      } else {
+        servingChip.classList.add('hidden');
+      }
+
+      $('editDraftKcal100').value = draftFood.kcalPer100 ?? 0;
+      $('editDraftProt100').value = draftFood.protPer100 ?? 0;
+      $('editDraftCarb100').value = draftFood.carbPer100 ?? 0;
+      $('editDraftFat100').value = draftFood.fatPer100 ?? 0;
+      $('editDraftFiber100').value = draftFood.fiberPer100 ?? 0;
+
+      $('inputDraftGrams').value = serving;
       recalcDraftPreview();
     }
 
     function recalcDraftPreview() {
       if (!draftFood) return;
+      draftFood.name = $('inputDraftFoodName').value.trim() || draftFood.name || 'Alimento';
       const grams = Math.max(1, Number($('inputDraftGrams').value) || 100);
       const factor = grams / 100;
 
-      const kcal = (draftFood.kcalPer100 || 0) * factor;
-      const prot = (draftFood.protPer100 || 0) * factor;
-      const carb = (draftFood.carbPer100 || 0) * factor;
-      const fat = (draftFood.fatPer100 || 0) * factor;
-      const fiber = (draftFood.fiberPer100 || 0) * factor;
+      const kcal100 = Number(draftFood.kcalPer100) || 0;
+      const prot100 = Number(draftFood.protPer100) || 0;
+      const carb100 = Number(draftFood.carbPer100) || 0;
+      const fat100 = Number(draftFood.fatPer100) || 0;
+      const fiber100 = Number(draftFood.fiberPer100) || 0;
+
+      const score = computeQualityScore(draftFood);
+      draftFood.score = score;
+      $('draftScoreBadge').textContent = `${score} / 100`;
+      $('draftBase100Summary').textContent = `${kcal100} kcal · P ${prot100}g · C ${carb100}g · G ${fat100}g`;
+
+      const kcal = kcal100 * factor;
+      const prot = prot100 * factor;
+      const carb = carb100 * factor;
+      const fat = fat100 * factor;
+      const fiber = fiber100 * factor;
       const sodium = (draftFood.sodiumMgPer100 || 0) * factor;
       const potassium = (draftFood.potassiumMgPer100 || 0) * factor;
       const iron = (draftFood.ironMgPer100 || 0) * factor;
@@ -2235,56 +2306,89 @@
       } else if (kcal > 400 && prot < 6) {
         $('draftInsightText').textContent = 'Alta densidad energética; ideal moderar la porción según tu meta.';
       } else {
-        $('draftInsightText').textContent = 'Porción lista para sumarse a tu balance diario de macronutrientes.';
+        $('draftInsightText').textContent = 'Valores calculados exactamente según su tabla nutricional por 100 g/ml.';
       }
     }
 
-    async function lookupBarcode(code) {
-      const cleanCode = String(code || '').trim();
-      if (!cleanCode) {
-        showToast('Ingresa un código de barras', true);
-        return;
-      }
-
-      // 1. Buscar primero en las comidas guardadas/creadas del usuario
-      const localMatch = (appState.customFoods || []).find(f => f.barcode === cleanCode);
-      if (localMatch) {
-        openDraftFood(localMatch, 'Guardado en tu catálogo');
-        showToast('Producto encontrado en tu catálogo');
-        return;
-      }
-
-      // 2. Consultar Open Food Facts
-      showToast('Buscando información nutricional...');
+    async function fetchOpenFoodFactsProduct(endpointUrl, cleanCode) {
       try {
-        const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(cleanCode)}.json`);
+        const res = await fetch(endpointUrl);
+        if (!res.ok) return null;
         const data = await res.json();
         if (data && data.status === 1 && data.product) {
           const prod = data.product;
           const n = prod.nutriments || {};
-          const item = {
+          const rawKcal = n['energy-kcal_100g'] ?? n['energy-kcal'];
+          const kcalFromKj = n['energy-kj_100g'] ? Number(n['energy-kj_100g']) / 4.184 : 0;
+          const kcalPer100 = rawKcal !== undefined && rawKcal !== null ? Number(rawKcal) : Math.round(kcalFromKj * 10) / 10;
+          const name = prod.product_name_es || prod.product_name || prod.generic_name_es || prod.generic_name || '';
+
+          if (!name && !kcalPer100) return null;
+
+          return {
             barcode: cleanCode,
-            name: prod.product_name_es || prod.product_name || 'Producto escaneado',
-            brand: prod.brands || 'Open Food Facts',
+            name: name || `Producto ${cleanCode}`,
+            brand: prod.brands || (cleanCode.startsWith('780') ? 'Producto Chile' : 'Base nutricional'),
             servingGrams: parseInt(prod.serving_quantity, 10) || 100,
-            kcalPer100: Number(n['energy-kcal_100g'] || n['energy-kcal'] || 0),
-            protPer100: Number(n.proteins_100g || n.proteins || 0),
-            carbPer100: Number(n.carbohydrates_100g || n.carbohydrates || 0),
-            fatPer100: Number(n.fat_100g || n.fat || 0),
-            fiberPer100: Number(n.fiber_100g || n.fiber || 0),
-            sodiumMgPer100: Number(n.sodium_100g ? n.sodium_100g * 1000 : 0),
-            potassiumMgPer100: Number(n.potassium_100g ? n.potassium_100g * 1000 : 0),
-            ironMgPer100: Number(n.iron_100g ? n.iron_100g * 1000 : 0)
+            kcalPer100: Math.max(0, Number(kcalPer100) || 0),
+            protPer100: Math.max(0, Number(n.proteins_100g ?? n.proteins ?? 0)),
+            carbPer100: Math.max(0, Number(n.carbohydrates_100g ?? n.carbohydrates ?? 0)),
+            fatPer100: Math.max(0, Number(n.fat_100g ?? n.fat ?? 0)),
+            fiberPer100: Math.max(0, Number(n.fiber_100g ?? n.fiber ?? 0)),
+            sodiumMgPer100: Math.max(0, Number(n.sodium_100g ? n.sodium_100g * 1000 : (n.salt_100g ? n.salt_100g * 400 : 0))),
+            potassiumMgPer100: Math.max(0, Number(n.potassium_100g ? n.potassium_100g * 1000 : 0)),
+            ironMgPer100: Math.max(0, Number(n.iron_100g ? n.iron_100g * 1000 : 0))
           };
-          openDraftFood(item, 'Base nutricional global');
-          return;
         }
       } catch (e) {}
+      return null;
+    }
 
-      // 3. Si no existe, ofrecer crearlo al instante con ese código
-      showToast('Código nuevo: rellena su tabla en "Crear comida"', true);
-      showScannerSubPanel('create');
-      $('cfBarcode').value = cleanCode;
+    async function lookupBarcode(code) {
+      const cleanCode = String(code || '').replace(/\D/g, '').trim();
+      if (!cleanCode) {
+        showToast('Ingresa un código de barras válido', true);
+        return;
+      }
+
+      lastPendingBarcode = cleanCode;
+
+      // 1. Buscar primero en las comidas guardadas/creadas del usuario
+      const localMatch = (appState.customFoods || []).find(f => f.barcode === cleanCode);
+      if (localMatch) {
+        lastPendingBarcode = '';
+        openDraftFood(localMatch, 'Guardado en Mis comidas');
+        showToast(`Encontrado: ${localMatch.name}`);
+        return;
+      }
+
+      // 2. Consultar Open Food Facts Chile (cl) y Mundial (world)
+      showToast(`Buscando código ${cleanCode}...`);
+      const fields = 'product_name,product_name_es,generic_name_es,brands,serving_quantity,nutriments';
+      let item = null;
+      if (cleanCode.startsWith('780')) {
+        item = await fetchOpenFoodFactsProduct(
+          `https://cl.openfoodfacts.org/api/v2/product/${encodeURIComponent(cleanCode)}.json?fields=${fields}`,
+          cleanCode
+        );
+      }
+      if (!item) {
+        item = await fetchOpenFoodFactsProduct(
+          `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(cleanCode)}.json?fields=${fields}`,
+          cleanCode
+        );
+      }
+
+      if (item) {
+        lastPendingBarcode = '';
+        openDraftFood(item, cleanCode.startsWith('780') ? 'Base Chile (780)' : 'Base nutricional');
+        return;
+      }
+
+      // 3. Si el código chileno no existe en la base pública, ofrecer foto directa de su etiqueta o carga manual
+      $('missingBarcodeValue').textContent = cleanCode;
+      $('missingBarcodeBox').classList.remove('hidden');
+      showToast(`Código ${cleanCode} nuevo: tómale foto a su tabla 100g`, true);
     }
 
     function showScannerSubPanel(panel) {
@@ -2319,7 +2423,7 @@
         await video.play();
         placeholder.classList.add('hidden');
         overlay.classList.remove('hidden');
-        $('unifiedLiveBadge').textContent = 'Escaneando código automáticamente o listo para foto';
+        $('unifiedLiveBadge').textContent = 'Buscando código 780... o esperando captura';
 
         if ('BarcodeDetector' in window) {
           const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'qr_code'] });
@@ -2373,8 +2477,7 @@
       if (box) box.classList.add('hidden');
     }
 
-    // Análisis inteligente unificado: detecta automáticamente si la imagen contiene
-    // 1) Código de barras, 2) Etiqueta nutricional (tabla por 100g/porción), o 3) Plato de comida
+    // Lector estricto de etiquetas nutricionales chilenas (100 g / 100 ml), códigos 780 y platos
     async function analyzeUnifiedImage(dataUrl) {
       if (!dataUrl) return;
       const previewImg = $('unifiedCapturedPreview');
@@ -2389,10 +2492,10 @@
       previewImg.src = dataUrl;
       previewImg.classList.remove('hidden');
 
-      showToast('Detectando si es código, etiqueta o comida...');
+      showToast('Leyendo información exacta de la imagen...');
 
-      // Paso 1: Intentar detectar código de barras en la imagen elegida/capturada
-      if ('BarcodeDetector' in window) {
+      // 1. Detección nativa de código de barras en la imagen si no estamos ya leyendo la tabla de un código pendiente
+      if ('BarcodeDetector' in window && !lastPendingBarcode) {
         try {
           const imgEl = new Image();
           imgEl.src = dataUrl;
@@ -2407,24 +2510,30 @@
         } catch (e) {}
       }
 
-      // Paso 2: Usar Gemini Vision multimodal para clasificar automáticamente entre
-      // "barcode" (si se ven los números), "nutrition_label" (tabla nutricional) o "meal" (plato de comida)
+      // 2. Gemini Vision con instrucción estricta para tablas nutricionales chilenas (Reglamento Sanitario de los Alimentos)
       try {
         const [meta, base64] = dataUrl.split(',');
         const mimeMatch = meta.match(/data:(.*?);base64/);
         const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
 
-        const prompt = `Analiza esta imagen nutricional y clasifica automáticamente qué muestra:
-- "barcode": si aparece un código de barras legible con números (devuelve esos dígitos en "barcode").
-- "nutrition_label": si muestra una tabla de información nutricional de un envase. Extrae los valores por 100g/100ml (si la tabla viene solo por porción, conviértelo proporcionalmente a 100g e indica "servingGrams" con el tamaño de esa porción).
-- "meal": si muestra alimentos, bebidas o un plato preparado. Estima qué alimento es, los gramos totales visibles en "servingGrams" y sus valores nutricionales por cada 100g.
+        const prompt = `Eres un lector OCR nutricional especializado en productos y etiquetas de Chile (Reglamento Sanitario de los Alimentos).
+Analiza la imagen con máxima precisión y clasifica qué muestra:
+1. "nutrition_label": si se ve una tabla de "Información Nutricional" de un envase.
+   REGLAS CRÍTICAS PARA TABLAS NUTRICIONALES CHILENAS:
+   - Las tablas chilenas tienen dos columnas: "100 g" (o "100 ml") y "1 porción".
+   - DEBES transcribir LITERALMENTE los números impresos en la columna "100 g" o "100 ml". NUNCA uses los números de la columna "1 porción" para los campos "*Per100", ni inventes ni recalcules calorías. Por ejemplo, si en la fila "Energía (kcal)" bajo "100 g" o "100 ml" dice "60", entonces kcalPer100 DEBE ser exactamente 60.
+   - NO confundas kJ con kcal (toma siempre el valor en kcal).
+   - En "servingGrams", coloca el tamaño de 1 porción indicado arriba en la tabla (ej: si dice "Porción: 1 vaso (200 ml)", pon 200; si no se distingue, pon 100).
+   - En "name", coloca el nombre del producto si aparece en el envase o ingredientes (ej: "Yogurt Batido", "Leche Descremada", "Bebida Láctea"); si solo se ve la tabla, indica el tipo de alimento según sus ingredientes/nutrientes (nunca lo dejes vacío).
+2. "barcode": si la imagen muestra principalmente un código de barras con sus dígitos (ej. 780...) y no la tabla nutricional. Devuelve los dígitos exactos en "barcode".
+3. "meal": si muestra un plato de comida o alimento sin tabla nutricional. Estima gramos totales en "servingGrams" y sus macros por cada 100 g.
 
 Responde estrictamente en JSON con:
 {
-  "detectedType": "barcode" | "nutrition_label" | "meal",
+  "detectedType": "nutrition_label" | "barcode" | "meal",
   "barcode": "",
-  "name": "Nombre claro en español",
-  "brand": "Marca o categoría",
+  "name": "Nombre claro del producto en español",
+  "brand": "Marca si se ve o vacío",
   "servingGrams": 100,
   "kcalPer100": 0,
   "protPer100": 0,
@@ -2447,6 +2556,7 @@ Responde estrictamente en JSON con:
             ]
           }],
           generationConfig: {
+            temperature: 0.1,
             responseMimeType: 'application/json',
             responseSchema: {
               type: 'OBJECT',
@@ -2481,21 +2591,23 @@ Responde estrictamente en JSON con:
         if (!rawText) throw new Error('Sin respuesta');
         const parsed = JSON.parse(rawText);
 
-        if (parsed.detectedType === 'barcode' && parsed.barcode && parsed.barcode.trim().length >= 6) {
-          await lookupBarcode(parsed.barcode.trim());
+        const cleanParsedBarcode = String(parsed.barcode || '').replace(/\D/g, '');
+        if (parsed.detectedType === 'barcode' && cleanParsedBarcode.length >= 8 && !lastPendingBarcode) {
+          await lookupBarcode(cleanParsedBarcode);
           return;
         }
 
         const badgeMap = {
-          nutrition_label: 'Etiqueta nutricional detectada',
-          meal: 'Comida detectada por IA',
+          nutrition_label: 'Tabla 100g/ml leída',
+          meal: 'Plato estimado por IA',
           barcode: 'Producto detectado'
         };
+
         openDraftFood(
           {
-            barcode: parsed.barcode || '',
-            name: parsed.name || 'Alimento detectado',
-            brand: parsed.brand || (parsed.detectedType === 'nutrition_label' ? 'Tabla nutricional' : 'Análisis visual IA'),
+            barcode: cleanParsedBarcode || lastPendingBarcode || '',
+            name: (parsed.name || '').trim() || 'Producto etiquetado',
+            brand: (parsed.brand || '').trim() || (parsed.detectedType === 'nutrition_label' ? 'Etiqueta nutricional' : 'Análisis visual'),
             servingGrams: Math.max(1, Math.round(Number(parsed.servingGrams) || 100)),
             kcalPer100: Math.max(0, Number(parsed.kcalPer100) || 0),
             protPer100: Math.max(0, Number(parsed.protPer100) || 0),
@@ -2508,9 +2620,12 @@ Responde estrictamente en JSON con:
           },
           badgeMap[parsed.detectedType] || 'Detectado automáticamente'
         );
-        showToast(badgeMap[parsed.detectedType] || 'Análisis completado');
+        lastPendingBarcode = '';
+        showToast(badgeMap[parsed.detectedType] || 'Lectura completada');
       } catch (err) {
-        analyzeFoodWithFallback('Alimento desde imagen', true);
+        showToast('No se pudo leer la foto automáticamente; verifica tu clave IA o ingrésalo en Crear comida', true);
+        showScannerSubPanel('create');
+        if (lastPendingBarcode) $('cfBarcode').value = lastPendingBarcode;
       }
     }
 
@@ -2530,7 +2645,7 @@ Responde estrictamente en JSON con:
         <button type="button" data-pick-catalog="${idx}" class="w-full text-left rounded-2xl bg-surfaceElev border border-stroke p-3 flex items-center justify-between hover:border-zinc-600 transition">
           <div>
             <p class="text-xs font-bold text-white">${item.name}</p>
-            <p class="text-[10px] text-zinc-400">${item.brand || 'Personal'} · ${item.kcalPer100} kcal / 100g</p>
+            <p class="text-[10px] text-zinc-400">${item.brand || 'Personal'} · ${item.kcalPer100} kcal / 100g ${item.barcode ? `· ${item.barcode}` : ''}</p>
           </div>
           <span class="text-[11px] font-semibold text-emerald-400">Elegir</span>
         </button>`
@@ -2538,7 +2653,7 @@ Responde estrictamente en JSON con:
         .join('');
     }
 
-    // Análisis visual de foto corporal con Gemini Vision + respaldo calibrado
+    // Análisis visual de foto corporal con Gemini Vision
     async function estimateBodyFatFromImagesWithGemini() {
       const p = appState.profile;
       const parts = [];
@@ -2623,7 +2738,6 @@ Responde estrictamente en JSON con:
           saveAppState();
           showToast(`Grasa estimada por IA: ${estimated}%`);
         } catch (err) {
-          // Respaldo calibrado por contraste/luminancia + datos biométricos si no hay conexión API
           const p = appState.profile;
           const w = Number(p.currentWeightKg) || 75;
           const h = Number(p.heightCm) || 170;
@@ -2647,52 +2761,59 @@ Responde estrictamente en JSON con:
       reader.readAsDataURL(file);
     }
 
-    // Análisis de plato / etiqueta por foto o texto
     function analyzeFoodWithFallback(promptText, hasImage = false) {
       const text = (promptText || '').toLowerCase();
       let item = {
         barcode: '',
-        name: hasImage ? 'Plato escaneado por IA' : promptText || 'Comida balanceada',
-        brand: 'Análisis IA',
-        servingGrams: 250,
-        kcalPer100: 145,
-        protPer100: 14.0,
-        carbPer100: 12.5,
-        fatPer100: 4.2,
-        fiberPer100: 2.1,
-        sodiumMgPer100: 180,
-        potassiumMgPer100: 290,
-        ironMgPer100: 1.4
+        name: hasImage ? 'Plato escaneado' : promptText || 'Comida balanceada',
+        brand: 'Registro manual / texto',
+        servingGrams: 200,
+        kcalPer100: 140,
+        protPer100: 12.0,
+        carbPer100: 14.0,
+        fatPer100: 4.0,
+        fiberPer100: 2.0,
+        sodiumMgPer100: 150,
+        potassiumMgPer100: 240,
+        ironMgPer100: 1.2
       };
 
       if (text.includes('pollo') || text.includes('pechuga')) {
-        item.name = 'Pechuga de pollo con guarnición';
-        item.kcalPer100 = 152;
-        item.protPer100 = 22.5;
-        item.carbPer100 = 9.0;
-        item.fatPer100 = 3.1;
-      } else if (text.includes('huevo') || text.includes('avena')) {
-        item.name = 'Desayuno proteico con huevo / avena';
-        item.kcalPer100 = 168;
-        item.protPer100 = 11.4;
-        item.carbPer100 = 16.0;
-        item.fatPer100 = 6.2;
-      } else if (text.includes('pizza') || text.includes('hamburguesa')) {
-        item.name = 'Comida rápida estimada';
-        item.kcalPer100 = 268;
-        item.protPer100 = 11.5;
+        item.name = 'Pechuga de pollo cocida';
+        item.kcalPer100 = 165;
+        item.protPer100 = 31.0;
+        item.carbPer100 = 0.0;
+        item.fatPer100 = 3.6;
+      } else if (text.includes('huevo')) {
+        item.name = 'Huevo entero';
+        item.servingGrams = 120;
+        item.kcalPer100 = 143;
+        item.protPer100 = 12.6;
+        item.carbPer100 = 0.7;
+        item.fatPer100 = 9.5;
+      } else if (text.includes('arroz')) {
+        item.name = 'Arroz blanco cocido';
+        item.servingGrams = 150;
+        item.kcalPer100 = 130;
+        item.protPer100 = 2.7;
         item.carbPer100 = 28.0;
-        item.fatPer100 = 12.0;
+        item.fatPer100 = 0.3;
+      } else if (text.includes('pan') || text.includes('marraqueta') || text.includes('hallulla')) {
+        item.name = 'Pan marraqueta / batido';
+        item.servingGrams = 100;
+        item.kcalPer100 = 268;
+        item.protPer100 = 8.5;
+        item.carbPer100 = 55.0;
+        item.fatPer100 = 1.2;
       }
 
-      openDraftFood(item, hasImage ? 'Calculado por foto IA' : 'Calculado por texto IA');
+      openDraftFood(item, 'Estimación editable por 100g');
     }
 
     // =========================================================================
     // EVENTOS E INICIALIZACIÓN
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      // Acceso inicial
       $('btnStartNewUser').addEventListener('click', () => {
         loadAccount('Apple');
         appState.account.onboarded = false;
@@ -2712,7 +2833,6 @@ Responde estrictamente en JSON con:
         });
       });
 
-      // Cuestionario biométrico
       document.querySelectorAll('.goal-type-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           appState.profile.goalType = btn.dataset.goalType;
@@ -2732,7 +2852,7 @@ Responde estrictamente en JSON con:
       const numericBindings = [
         ['inputAge', 'age', 22],
         ['inputHeight', 'heightCm', 172],
-        ['inputStartWeight', 'startWeightKg', 94],
+        ['inputStartWeight', 'startWeightKg', 114],
         ['inputCurrentWeight', 'currentWeightKg', 94],
         ['inputTargetWeight', 'targetWeightKg', 80]
       ];
@@ -2740,7 +2860,7 @@ Responde estrictamente en JSON con:
         const el = $(id);
         el.addEventListener('input', () => {
           const raw = el.value.trim();
-          if (raw === '') return; // Permite vaciar completamente antes de escribir el nuevo número
+          if (raw === '') return;
           const parsed = Number(raw);
           if (!isNaN(parsed)) {
             appState.profile[key] = parsed;
@@ -2769,7 +2889,6 @@ Responde estrictamente en JSON con:
         });
       });
 
-      // Grasa manual + restauración automática
       $('sliderManualBf').addEventListener('input', () => {
         appState.profile.manualBfOverride = Number($('sliderManualBf').value);
         renderProfileView();
@@ -2822,7 +2941,6 @@ Responde estrictamente en JSON con:
         saveAppState();
       });
 
-      // Semáforo de semanas y calorías ajustables (bidireccional)
       $('sliderWeeks').addEventListener('input', () => {
         appState.profile.weeks = Number($('sliderWeeks').value);
         appState.profile.customKcalOverride = false;
@@ -2888,7 +3006,6 @@ Responde estrictamente en JSON con:
         showToast('Plan nutricional guardado');
       });
 
-      // Dashboard Hoy y navegación entre fechas anteriores
       $('btnPrevDay').addEventListener('click', () => {
         const cur = appState.selectedDate || getLocalDateStr(0);
         const [y, m, d] = cur.split('-').map(Number);
@@ -2926,10 +3043,7 @@ Responde estrictamente en JSON con:
         renderTodayView();
       });
 
-      $('btnQuickWeightPill').addEventListener('click', () => {
-        switchMainView('settings');
-      });
-
+      $('btnQuickWeightPill').addEventListener('click', () => switchMainView('settings'));
       $('btnRingAddFood').addEventListener('click', () => switchMainView('scanner'));
       $('btnOpenScannerDirect').addEventListener('click', () => switchMainView('scanner'));
 
@@ -2976,12 +3090,10 @@ Responde estrictamente en JSON con:
         updateFastingDisplay();
       });
 
-      // Navegación inferior (3 botones: Hoy, + abre cámara/galería directamente, Cuenta)
       $('navBtnToday').addEventListener('click', () => switchMainView('today'));
       $('navBtnPlus').addEventListener('click', () => switchMainView('scanner'));
       $('navBtnSettings').addEventListener('click', () => switchMainView('settings'));
 
-      // Escáner unificado (Cámara + Galería + Auto-detección), Crear comida y Catálogo
       $('btnCloseScanner').addEventListener('click', () => switchMainView('today'));
       $('btnRestartUnifiedCam').addEventListener('click', () => startUnifiedCamera());
 
@@ -2996,7 +3108,7 @@ Responde estrictamente en JSON con:
         canvas.height = video.videoHeight || 480;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
         analyzeUnifiedImage(dataUrl);
       });
 
@@ -3009,6 +3121,19 @@ Responde estrictamente en JSON con:
 
       $('inputUnifiedGallery').addEventListener('change', e => handleUnifiedFilePick(e.target.files[0]));
       $('inputUnifiedNativeCam').addEventListener('change', e => handleUnifiedFilePick(e.target.files[0]));
+      $('inputMissingBarcodeLabelPhoto').addEventListener('change', e => handleUnifiedFilePick(e.target.files[0]));
+
+      $('btnDismissMissingBarcode').addEventListener('click', () => {
+        $('missingBarcodeBox').classList.add('hidden');
+        lastPendingBarcode = '';
+      });
+
+      $('btnMissingBarcodeCreateManual').addEventListener('click', () => {
+        const codeToUse = lastPendingBarcode || $('missingBarcodeValue').textContent.trim();
+        $('missingBarcodeBox').classList.add('hidden');
+        showScannerSubPanel('create');
+        $('cfBarcode').value = codeToUse;
+      });
 
       $('btnAnalyzeUnifiedQuery').addEventListener('click', () => {
         const q = $('inputUnifiedQuery').value.trim();
@@ -3039,7 +3164,6 @@ Responde estrictamente en JSON con:
         showToast(`+250 ml en ${formatDisplayDate(appState.selectedDate || getLocalDateStr(0))}`);
       });
 
-      // Crear comida con código de barras a mano
       $('btnCfScanBarcode').addEventListener('click', async () => {
         if (cfStream) {
           stopCfCamera();
@@ -3076,7 +3200,7 @@ Responde estrictamente en JSON con:
       $('btnSaveCustomFood').addEventListener('click', () => {
         const name = $('cfName').value.trim();
         const kcal = Number($('cfKcal').value);
-        if (!name || isNaN(kcal) || kcal <= 0) {
+        if (!name || isNaN(kcal) || kcal < 0) {
           showToast('Completa nombre y calorías por 100g', true);
           return;
         }
@@ -3100,9 +3224,10 @@ Responde estrictamente en JSON con:
           appState.customFoods = (appState.customFoods || []).filter(f => f.barcode !== newItem.barcode);
         }
         appState.customFoods.unshift(newItem);
+        lastPendingBarcode = '';
         saveAppState();
-        openDraftFood(newItem, 'Creado y guardado');
-        showToast('Comida guardada para futuros escaneos');
+        openDraftFood(newItem, 'Guardado en Mis comidas');
+        showToast('Producto guardado para futuros escaneos');
       });
 
       $('inputCatalogSearch').addEventListener('input', renderCustomCatalog);
@@ -3117,6 +3242,40 @@ Responde estrictamente en JSON con:
         if (picked) openDraftFood(picked, 'De tu catálogo');
       });
 
+      // Edición directa de nombre y valores base por 100 g/ml en la vista previa
+      $('inputDraftFoodName').addEventListener('input', () => {
+        if (draftFood) draftFood.name = $('inputDraftFoodName').value;
+      });
+
+      $('btnToggleEditDraftPer100').addEventListener('click', () => {
+        $('editDraftPer100Drawer').classList.toggle('hidden');
+      });
+
+      [
+        ['editDraftKcal100', 'kcalPer100'],
+        ['editDraftProt100', 'protPer100'],
+        ['editDraftCarb100', 'carbPer100'],
+        ['editDraftFat100', 'fatPer100'],
+        ['editDraftFiber100', 'fiberPer100']
+      ].forEach(([inputId, fieldKey]) => {
+        $(inputId).addEventListener('input', () => {
+          if (!draftFood) return;
+          const raw = $(inputId).value.trim();
+          if (raw === '') return;
+          const val = Number(raw);
+          if (!isNaN(val) && val >= 0) {
+            draftFood[fieldKey] = val;
+            recalcDraftPreview();
+          }
+        });
+      });
+
+      $('btnDraftServingChip').addEventListener('click', () => {
+        if (!draftFood) return;
+        $('inputDraftGrams').value = draftFood.servingGrams || 100;
+        recalcDraftPreview();
+      });
+
       $('inputDraftGrams').addEventListener('input', recalcDraftPreview);
       document.querySelectorAll('.quick-gram-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3125,13 +3284,32 @@ Responde estrictamente en JSON con:
         });
       });
 
+      $('btnSaveDraftToCatalog').addEventListener('click', () => {
+        if (!draftFood) return;
+        const cleanName = $('inputDraftFoodName').value.trim() || draftFood.name || 'Producto guardado';
+        const savedItem = {
+          ...draftFood,
+          name: cleanName,
+          servingGrams: Math.max(1, Number($('inputDraftGrams').value) || draftFood.servingGrams || 100)
+        };
+        if (savedItem.barcode) {
+          appState.customFoods = (appState.customFoods || []).filter(f => f.barcode !== savedItem.barcode);
+        } else {
+          appState.customFoods = (appState.customFoods || []).filter(f => f.name.toLowerCase() !== cleanName.toLowerCase());
+        }
+        appState.customFoods.unshift(savedItem);
+        saveAppState();
+        showToast(`"${cleanName}" guardado en Mis comidas`);
+      });
+
       $('btnConfirmAddDraft').addEventListener('click', () => {
         if (!draftFood) return;
+        const cleanName = $('inputDraftFoodName').value.trim() || draftFood.name || 'Alimento';
         const grams = Math.max(1, Number($('inputDraftGrams').value) || 100);
         const factor = grams / 100;
         const dayLog = getActiveDayLog();
         dayLog.meals.push({
-          name: draftFood.name,
+          name: cleanName,
           grams,
           kcal: (draftFood.kcalPer100 || 0) * factor,
           prot: (draftFood.protPer100 || 0) * factor,
@@ -3144,10 +3322,9 @@ Responde estrictamente en JSON con:
         $('scannedDraftCard').classList.add('hidden');
         draftFood = null;
         switchMainView('today');
-        showToast(`Comida agregada a ${formatDisplayDate(appState.selectedDate || getLocalDateStr(0))}`);
+        showToast(`Agregado a ${formatDisplayDate(appState.selectedDate || getLocalDateStr(0))}`);
       });
 
-      // Configuración y Cuenta
       $('btnLogout').addEventListener('click', () => {
         appState = null;
         switchMainView('auth');
@@ -3166,7 +3343,6 @@ Responde estrictamente en JSON con:
         showToast('Peso y plan recalibrados');
       });
 
-      // Autoregulación de macros en porcentaje sumando siempre 100%
       function applyAutoBalancedMacroPct(changedKey, newValue) {
         const calc = computePhysiologyAndTargets();
         let prot = calc.protPct;
@@ -3222,29 +3398,12 @@ Responde estrictamente en JSON con:
         if (!$('viewSettings').classList.contains('hidden')) renderSettingsView();
       }
 
-      $('sliderMacroProt').addEventListener('input', () => {
-        applyAutoBalancedMacroPct('prot', Number($('sliderMacroProt').value));
-      });
-
-      $('sliderMacroCarb').addEventListener('input', () => {
-        applyAutoBalancedMacroPct('carb', Number($('sliderMacroCarb').value));
-      });
-
-      $('sliderMacroFat').addEventListener('input', () => {
-        applyAutoBalancedMacroPct('fat', Number($('sliderMacroFat').value));
-      });
-
-      $('sliderProfileProt').addEventListener('input', () => {
-        applyAutoBalancedMacroPct('prot', Number($('sliderProfileProt').value));
-      });
-
-      $('sliderProfileCarb').addEventListener('input', () => {
-        applyAutoBalancedMacroPct('carb', Number($('sliderProfileCarb').value));
-      });
-
-      $('sliderProfileFat').addEventListener('input', () => {
-        applyAutoBalancedMacroPct('fat', Number($('sliderProfileFat').value));
-      });
+      $('sliderMacroProt').addEventListener('input', () => applyAutoBalancedMacroPct('prot', Number($('sliderMacroProt').value)));
+      $('sliderMacroCarb').addEventListener('input', () => applyAutoBalancedMacroPct('carb', Number($('sliderMacroCarb').value)));
+      $('sliderMacroFat').addEventListener('input', () => applyAutoBalancedMacroPct('fat', Number($('sliderMacroFat').value)));
+      $('sliderProfileProt').addEventListener('input', () => applyAutoBalancedMacroPct('prot', Number($('sliderProfileProt').value)));
+      $('sliderProfileCarb').addEventListener('input', () => applyAutoBalancedMacroPct('carb', Number($('sliderProfileCarb').value)));
+      $('sliderProfileFat').addEventListener('input', () => applyAutoBalancedMacroPct('fat', Number($('sliderProfileFat').value)));
 
       function applyMacroFromGrams(macroKey, rawGrams) {
         const grams = Number(rawGrams);
@@ -3257,22 +3416,19 @@ Responde estrictamente en JSON con:
 
       $('inputProfileProtGrams').addEventListener('input', () => {
         const raw = $('inputProfileProtGrams').value.trim();
-        if (raw === '') return;
-        applyMacroFromGrams('prot', raw);
+        if (raw !== '') applyMacroFromGrams('prot', raw);
       });
       $('inputProfileProtGrams').addEventListener('blur', () => renderProfileView());
 
       $('inputProfileCarbGrams').addEventListener('input', () => {
         const raw = $('inputProfileCarbGrams').value.trim();
-        if (raw === '') return;
-        applyMacroFromGrams('carb', raw);
+        if (raw !== '') applyMacroFromGrams('carb', raw);
       });
       $('inputProfileCarbGrams').addEventListener('blur', () => renderProfileView());
 
       $('inputProfileFatGrams').addEventListener('input', () => {
         const raw = $('inputProfileFatGrams').value.trim();
-        if (raw === '') return;
-        applyMacroFromGrams('fat', raw);
+        if (raw !== '') applyMacroFromGrams('fat', raw);
       });
       $('inputProfileFatGrams').addEventListener('blur', () => renderProfileView());
 
@@ -3285,22 +3441,19 @@ Responde estrictamente en JSON con:
 
       $('inputMacroProtGrams').addEventListener('input', () => {
         const raw = $('inputMacroProtGrams').value.trim();
-        if (raw === '') return;
-        applyMacroFromGrams('prot', raw);
+        if (raw !== '') applyMacroFromGrams('prot', raw);
       });
       $('inputMacroProtGrams').addEventListener('blur', () => renderSettingsView());
 
       $('inputMacroCarbGrams').addEventListener('input', () => {
         const raw = $('inputMacroCarbGrams').value.trim();
-        if (raw === '') return;
-        applyMacroFromGrams('carb', raw);
+        if (raw !== '') applyMacroFromGrams('carb', raw);
       });
       $('inputMacroCarbGrams').addEventListener('blur', () => renderSettingsView());
 
       $('inputMacroFatGrams').addEventListener('input', () => {
         const raw = $('inputMacroFatGrams').value.trim();
-        if (raw === '') return;
-        applyMacroFromGrams('fat', raw);
+        if (raw !== '') applyMacroFromGrams('fat', raw);
       });
       $('inputMacroFatGrams').addEventListener('blur', () => renderSettingsView());
 
@@ -3397,7 +3550,6 @@ Responde estrictamente en JSON con:
         }
       }, 30000);
 
-      // Vista inicial: Bienvenida
       switchMainView('auth');
     });
   </script>
