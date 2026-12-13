@@ -1122,7 +1122,9 @@
 
   <script>
     const $ = (id) => document.getElementById(id);
-    const STORAGE_KEY_PREFIX = 'nutri_minimal_app_v1_';
+    const STORAGE_KEY_PREFIX = 'nutri_minimal_app_v2_';
+    const LEGACY_KEY_PREFIX = 'nutri_minimal_app_v1_';
+    const ACTIVE_ACCOUNT_KEY = 'nutri_active_account_type_v2';
 
     let unifiedLoopId = null;
     let unifiedStream = null;
@@ -1180,8 +1182,24 @@
     let appState = null;
     let lastDetectedBarcodeTs = 0;
 
+    function normalizeAccountType(raw) {
+      const val = String(raw || '').toLowerCase();
+      if (val === 'apple' || val === 'google' || val === 'email' || val === 'demo') return val;
+      return 'apple';
+    }
+
+    function getAccountDisplayLabel(accountType) {
+      const map = {
+        apple: 'Perfil Apple (Local)',
+        google: 'Perfil Google (Local)',
+        email: 'Perfil Email (Local)',
+        demo: 'Cuenta Ejemplo (Demo)'
+      };
+      return map[normalizeAccountType(accountType)] || 'Perfil Local';
+    }
+
     function getActiveGeminiApiKey() {
-      return (appState && appState.settings && appState.settings.userGeminiKey) || localStorage.getItem('user_gemini_free_key') || '';
+      return (appState && appState.geminiApiKey) || localStorage.getItem('user_gemini_free_key') || '';
     }
 
     function getLocalDateStr(offsetDays = 0) {
@@ -1204,11 +1222,15 @@
     }
 
     function ensureDayLog(dateStr) {
-      if (!appState.dailyLogs) appState.dailyLogs = {};
-      if (!appState.dailyLogs[dateStr]) {
-        appState.dailyLogs[dateStr] = { waterMl: 0, meals: [] };
+      if (!appState.dailyLogsByDate) appState.dailyLogsByDate = {};
+      if (!appState.dailyLogsByDate[dateStr]) {
+        appState.dailyLogsByDate[dateStr] = {
+          waterMl: 0,
+          meals: [],
+          weightKg: Number(appState.profile?.currentWeightKg) || null
+        };
       }
-      return appState.dailyLogs[dateStr];
+      return appState.dailyLogsByDate[dateStr];
     }
 
     function getActiveDayLog() {
@@ -1229,14 +1251,28 @@
       window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 2800);
     }
 
-    function createDefaultStateForAccount(provider) {
-      const isPersonalAccount = provider === 'Apple' || provider === 'Google' || provider === 'Email';
+    function createDefaultStateForAccount(rawType, customAccountInfo = '') {
+      const activeAccountType = normalizeAccountType(rawType);
+      const isDemo = activeAccountType === 'demo';
+      const todayStr = getLocalDateStr(0);
+      const yesterdayStr = getLocalDateStr(-1);
+
+      const defaultLabels = {
+        apple: 'Perfil guardado en iPhone (Apple)',
+        google: 'Perfil guardado en navegador (Google)',
+        email: 'Perfil guardado por correo local',
+        demo: 'Cuenta de ejemplo exploratoria'
+      };
+
       return {
+        onboardingCompleted: false,
+        activeAccountType,
         account: {
-          provider,
-          onboarded: false
+          type: activeAccountType,
+          provider: getAccountDisplayLabel(activeAccountType),
+          label: customAccountInfo || defaultLabels[activeAccountType]
         },
-        profile: isPersonalAccount
+        profile: !isDemo
           ? {
               goalType: 'fat_loss',
               sex: 'male',
@@ -1304,7 +1340,7 @@
         goals: {
           waterMl: 2500,
           customWaterOverride: false,
-          fastingHours: isPersonalAccount ? 16 : 14,
+          fastingHours: !isDemo ? 16 : 14,
           customFastingOverride: false,
           customMacros: false,
           protPct: 33,
@@ -1314,10 +1350,11 @@
           fatGrams: 65,
           carbGrams: 195
         },
-        selectedDate: getLocalDateStr(0),
-        dailyLogs: {
-          [getLocalDateStr(-1)]: {
+        selectedDate: todayStr,
+        dailyLogsByDate: {
+          [yesterdayStr]: {
             waterMl: 2000,
+            weightKg: !isDemo ? 94.2 : 68.1,
             meals: [
               {
                 name: 'Yogurt Proteico Natural',
@@ -1331,20 +1368,18 @@
               }
             ]
           },
-          [getLocalDateStr(0)]: {
+          [todayStr]: {
             waterMl: 0,
+            weightKg: !isDemo ? 94.0 : 68.0,
             meals: []
           }
         },
-        today: {
-          date: getLocalDateStr(0),
-          waterMl: 0,
-          meals: [],
-          fastingActive: false,
-          fastingStartTs: null
+        fasting: {
+          active: false,
+          startTs: null
         },
         customFoods: [...DEFAULT_CATALOG],
-        weightHistory: isPersonalAccount
+        weightHistory: !isDemo
           ? [
               { date: 'Inicio', weight: 114.0 },
               { date: 'Hoy', weight: 94.0 }
@@ -1353,44 +1388,145 @@
               { date: 'Inicio', weight: 72.0 },
               { date: 'Hoy', weight: 68.0 }
             ],
-        settings: {
-          userGeminiKey: localStorage.getItem('user_gemini_free_key') || ''
-        }
+        geminiApiKey: localStorage.getItem('user_gemini_free_key') || ''
+      };
+    }
+
+    function normalizeLoadedState(rawObj, fallbackType) {
+      const base = createDefaultStateForAccount(fallbackType);
+      const type = normalizeAccountType(rawObj.activeAccountType || rawObj.account?.type || fallbackType);
+      const todayStr = getLocalDateStr(0);
+
+      const mergedLogs = { ...(rawObj.dailyLogsByDate || rawObj.dailyLogs || {}) };
+      if (rawObj.today && rawObj.today.date && !mergedLogs[rawObj.today.date]) {
+        mergedLogs[rawObj.today.date] = {
+          waterMl: Number(rawObj.today.waterMl) || 0,
+          meals: Array.isArray(rawObj.today.meals) ? rawObj.today.meals : [],
+          weightKg: Number(rawObj.profile?.currentWeightKg) || null
+        };
+      }
+      if (!mergedLogs[todayStr]) {
+        mergedLogs[todayStr] = {
+          waterMl: 0,
+          meals: [],
+          weightKg: Number(rawObj.profile?.currentWeightKg) || null
+        };
+      }
+
+      const fastingActive = Boolean(rawObj.fasting?.active ?? rawObj.today?.fastingActive ?? false);
+      const fastingStartTs = rawObj.fasting?.startTs ?? rawObj.today?.fastingStartTs ?? null;
+
+      return {
+        ...base,
+        ...rawObj,
+        onboardingCompleted: Boolean(rawObj.onboardingCompleted ?? rawObj.account?.onboarded ?? false),
+        activeAccountType: type,
+        account: {
+          ...base.account,
+          ...(rawObj.account || {}),
+          type,
+          provider: getAccountDisplayLabel(type)
+        },
+        profile: {
+          ...base.profile,
+          ...(rawObj.profile || {})
+        },
+        goals: {
+          ...base.goals,
+          ...(rawObj.goals || {})
+        },
+        selectedDate: todayStr,
+        dailyLogsByDate: mergedLogs,
+        fasting: {
+          active: fastingActive,
+          startTs: fastingStartTs
+        },
+        customFoods: Array.isArray(rawObj.customFoods) && rawObj.customFoods.length > 0
+          ? rawObj.customFoods
+          : [...DEFAULT_CATALOG],
+        weightHistory: Array.isArray(rawObj.weightHistory) && rawObj.weightHistory.length > 0
+          ? rawObj.weightHistory
+          : base.weightHistory,
+        geminiApiKey: rawObj.geminiApiKey || rawObj.settings?.userGeminiKey || localStorage.getItem('user_gemini_free_key') || ''
       };
     }
 
     function saveAppState() {
       if (!appState) return;
+      const type = normalizeAccountType(appState.activeAccountType || appState.account?.type);
+      appState.activeAccountType = type;
+      appState.account = {
+        ...(appState.account || {}),
+        type,
+        provider: getAccountDisplayLabel(type)
+      };
+
+      const todayStr = getLocalDateStr(0);
+      const todayLog = ensureDayLog(todayStr);
+      appState.today = {
+        date: todayStr,
+        waterMl: todayLog.waterMl || 0,
+        meals: todayLog.meals || [],
+        fastingActive: Boolean(appState.fasting?.active),
+        fastingStartTs: appState.fasting?.startTs || null
+      };
+
       try {
-        localStorage.setItem(STORAGE_KEY_PREFIX + appState.account.provider, JSON.stringify(appState));
+        localStorage.setItem(ACTIVE_ACCOUNT_KEY, type);
+        localStorage.setItem(STORAGE_KEY_PREFIX + type, JSON.stringify(appState));
+        if (appState.geminiApiKey) {
+          localStorage.setItem('user_gemini_free_key', appState.geminiApiKey);
+        }
       } catch (e) {}
     }
 
-    function loadAccount(provider) {
-      const raw = localStorage.getItem(STORAGE_KEY_PREFIX + provider);
-      if (raw) {
+    function loadAccount(rawType, customAccountInfo = '') {
+      const type = normalizeAccountType(rawType);
+      const v2Raw = localStorage.getItem(STORAGE_KEY_PREFIX + type);
+      if (v2Raw) {
         try {
-          appState = JSON.parse(raw);
-          const todayStr = getLocalDateStr(0);
-          if (!appState.dailyLogs) appState.dailyLogs = {};
-          if (appState.today && appState.today.date && !appState.dailyLogs[appState.today.date]) {
-            appState.dailyLogs[appState.today.date] = {
-              waterMl: appState.today.waterMl || 0,
-              meals: appState.today.meals || []
-            };
-          }
-          ensureDayLog(todayStr);
-          appState.selectedDate = todayStr;
-          if (!appState.today) {
-            appState.today = { date: todayStr, waterMl: 0, meals: [], fastingActive: false, fastingStartTs: null };
-          }
-          appState.today.date = todayStr;
-          if (!appState.settings) appState.settings = { userGeminiKey: localStorage.getItem('user_gemini_free_key') || '' };
-          return;
+          appState = normalizeLoadedState(JSON.parse(v2Raw), type);
+          if (customAccountInfo) appState.account.label = customAccountInfo;
+          saveAppState();
+          return appState;
         } catch (e) {}
       }
-      appState = createDefaultStateForAccount(provider);
+
+      const legacyProviders = { apple: 'Apple', google: 'Google', email: 'Email', demo: 'Demo' };
+      const v1Raw = localStorage.getItem(LEGACY_KEY_PREFIX + legacyProviders[type]);
+      if (v1Raw) {
+        try {
+          appState = normalizeLoadedState(JSON.parse(v1Raw), type);
+          if (customAccountInfo) appState.account.label = customAccountInfo;
+          saveAppState();
+          return appState;
+        } catch (e) {}
+      }
+
+      appState = createDefaultStateForAccount(type, customAccountInfo);
       saveAppState();
+      return appState;
+    }
+
+    function tryAutoResumeSavedAccount() {
+      const savedType = localStorage.getItem(ACTIVE_ACCOUNT_KEY);
+      const candidateTypes = savedType
+        ? [normalizeAccountType(savedType), 'apple', 'google', 'email', 'demo']
+        : ['apple', 'google', 'email', 'demo'];
+
+      for (const t of candidateTypes) {
+        const raw = localStorage.getItem(STORAGE_KEY_PREFIX + t);
+        if (!raw) continue;
+        try {
+          const candidate = normalizeLoadedState(JSON.parse(raw), t);
+          if (candidate.onboardingCompleted) {
+            appState = candidate;
+            saveAppState();
+            return true;
+          }
+        } catch (e) {}
+      }
+      return false;
     }
 
     // Cálculo fisiológico completo
@@ -1802,7 +1938,7 @@
 
     function renderProfileView() {
       const p = appState.profile;
-      $('profileAccountBadge').textContent = `Cuenta ${appState.account.provider}`;
+      $('profileAccountBadge').textContent = appState.account?.label || getAccountDisplayLabel(appState.activeAccountType);
 
       const activeGoal = p.goalType || 'fat_loss';
       document.querySelectorAll('.goal-type-btn').forEach(btn => {
@@ -1967,7 +2103,8 @@
 
       const consumed = Math.round(totals.kcal);
       const remaining = calc.targetKcal - consumed;
-      $('todayWeightPillText').textContent = `${Number(appState.profile.currentWeightKg).toFixed(1)} kg`;
+      const dayWeight = Number(dayLog.weightKg || appState.profile.currentWeightKg || 0);
+      $('todayWeightPillText').textContent = `${dayWeight.toFixed(1)} kg`;
       $('todayKcalConsumed').textContent = consumed.toLocaleString('es-CL');
       $('todayKcalTarget').textContent = calc.targetKcal.toLocaleString('es-CL');
 
@@ -2069,7 +2206,9 @@
       const btn = $('btnToggleFasting');
       const timerEl = $('fastingTimerDisplay');
       const phaseEl = $('fastingPhaseBadge');
-      if (!appState.today.fastingActive || !appState.today.fastingStartTs) {
+      const fastingState = appState.fasting || { active: false, startTs: null };
+
+      if (!fastingState.active || !fastingState.startTs) {
         btn.textContent = 'INICIO';
         btn.className = 'px-4 py-2.5 rounded-2xl bg-white text-black text-xs font-bold active:scale-95 transition';
         timerEl.textContent = 'Listo para empezar';
@@ -2080,7 +2219,7 @@
       btn.textContent = 'FINALIZAR';
       btn.className = 'px-4 py-2.5 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold active:scale-95 transition';
 
-      const elapsedMs = Math.max(0, Date.now() - appState.today.fastingStartTs);
+      const elapsedMs = Math.max(0, Date.now() - fastingState.startTs);
       const totalSec = Math.floor(elapsedMs / 1000);
       const hrs = Math.floor(totalSec / 3600);
       const mins = Math.floor((totalSec % 3600) / 60);
@@ -2102,7 +2241,7 @@
         maintain: 'Mantenimiento'
       };
 
-      $('settingsBiometricSummary').textContent = `${goalNames[p.goalType || 'fat_loss']} · ${p.age}a · ${p.heightCm}cm · ${p.currentWeightKg}→${p.targetWeightKg}kg`;
+      $('settingsBiometricSummary').textContent = `${appState.account?.label || getAccountDisplayLabel(appState.activeAccountType)} · ${goalNames[p.goalType || 'fat_loss']} · ${p.age}a · ${p.heightCm}cm · ${p.currentWeightKg}→${p.targetWeightKg}kg`;
 
       const lostSoFar = Number(p.startWeightKg) - Number(p.currentWeightKg);
       $('settingsProgressDelta').textContent =
@@ -2112,7 +2251,9 @@
           ? `+${Math.abs(lostSoFar).toFixed(1)} kg desde inicio`
           : '0.0 kg (en peso inicial)';
 
-      $('inputRecalibrateWeight').value = p.currentWeightKg;
+      if (document.activeElement !== $('inputRecalibrateWeight')) {
+        $('inputRecalibrateWeight').value = p.currentWeightKg;
+      }
 
       $('sliderMacroProt').min = calc.protPctMin;
       $('sliderMacroProt').max = calc.protPctMax;
@@ -2144,21 +2285,23 @@
       $('macroPctSumLabel').textContent = `${calc.protPct + calc.carbPct + calc.fatPct}%`;
       $('macroEditorTotalKcal').textContent = calc.targetKcal;
 
-      $('inputWaterGoal').value = calc.waterGoalMl;
+      if (document.activeElement !== $('inputWaterGoal')) {
+        $('inputWaterGoal').value = calc.waterGoalMl;
+      }
       $('suggestedWaterOut').textContent = calc.recommendedWaterMl;
       $('selectFastingHours').value = String(calc.fastingGoalHours);
       $('suggestedFastingOut').textContent = `Sugerido: ${calc.recommendedFastingHours}h (${calc.fastingReason})`;
       $('settingsFiberGoalOut').textContent = `${calc.fiberGoal} g / día`;
 
       const logsListEl = $('dailyLogsHistoryList');
-      const sortedDates = Object.keys(appState.dailyLogs || {}).sort().reverse();
+      const sortedDates = Object.keys(appState.dailyLogsByDate || {}).sort().reverse();
       if (sortedDates.length === 0) {
         logsListEl.innerHTML = `<p class="text-xs text-zinc-500">Aún no hay días registrados.</p>`;
       } else {
         logsListEl.innerHTML = sortedDates
           .slice(0, 14)
           .map(dateStr => {
-            const log = appState.dailyLogs[dateStr] || { meals: [], waterMl: 0 };
+            const log = appState.dailyLogsByDate[dateStr] || { meals: [], waterMl: 0 };
             const dayKcal = Math.round((log.meals || []).reduce((s, m) => s + (m.kcal || 0), 0));
             return `
             <button type="button" data-open-log-date="${dateStr}" class="w-full text-left rounded-2xl bg-surfaceElev border border-stroke px-3 py-2 flex items-center justify-between hover:border-zinc-600 transition">
@@ -2353,7 +2496,6 @@
 
       lastPendingBarcode = cleanCode;
 
-      // 1. Buscar primero en las comidas guardadas/creadas del usuario
       const localMatch = (appState.customFoods || []).find(f => f.barcode === cleanCode);
       if (localMatch) {
         lastPendingBarcode = '';
@@ -2362,7 +2504,6 @@
         return;
       }
 
-      // 2. Consultar Open Food Facts Chile (cl) y Mundial (world)
       showToast(`Buscando código ${cleanCode}...`);
       const fields = 'product_name,product_name_es,generic_name_es,brands,serving_quantity,nutriments';
       let item = null;
@@ -2385,7 +2526,6 @@
         return;
       }
 
-      // 3. Si el código chileno no existe en la base pública, ofrecer foto directa de su etiqueta o carga manual
       $('missingBarcodeValue').textContent = cleanCode;
       $('missingBarcodeBox').classList.remove('hidden');
       showToast(`Código ${cleanCode} nuevo: tómale foto a su tabla 100g`, true);
@@ -2477,7 +2617,6 @@
       if (box) box.classList.add('hidden');
     }
 
-    // Lector estricto de etiquetas nutricionales chilenas (100 g / 100 ml), códigos 780 y platos
     async function analyzeUnifiedImage(dataUrl) {
       if (!dataUrl) return;
       const previewImg = $('unifiedCapturedPreview');
@@ -2494,7 +2633,6 @@
 
       showToast('Leyendo información exacta de la imagen...');
 
-      // 1. Detección nativa de código de barras en la imagen si no estamos ya leyendo la tabla de un código pendiente
       if ('BarcodeDetector' in window && !lastPendingBarcode) {
         try {
           const imgEl = new Image();
@@ -2510,7 +2648,6 @@
         } catch (e) {}
       }
 
-      // 2. Gemini Vision con instrucción estricta para tablas nutricionales chilenas (Reglamento Sanitario de los Alimentos)
       try {
         const [meta, base64] = dataUrl.split(',');
         const mimeMatch = meta.match(/data:(.*?);base64/);
@@ -2521,10 +2658,10 @@ Analiza la imagen con máxima precisión y clasifica qué muestra:
 1. "nutrition_label": si se ve una tabla de "Información Nutricional" de un envase.
    REGLAS CRÍTICAS PARA TABLAS NUTRICIONALES CHILENAS:
    - Las tablas chilenas tienen dos columnas: "100 g" (o "100 ml") y "1 porción".
-   - DEBES transcribir LITERALMENTE los números impresos en la columna "100 g" o "100 ml". NUNCA uses los números de la columna "1 porción" para los campos "*Per100", ni inventes ni recalcules calorías. Por ejemplo, si en la fila "Energía (kcal)" bajo "100 g" o "100 ml" dice "60", entonces kcalPer100 DEBE ser exactamente 60.
+   - DEBES transcribir LITERALMENTE los números impresos en la columna "100 g" o "100 ml". NUNCA uses los números de la columna "1 porción" para los campos "*Per100", ni inventes ni recalcules calorías.
    - NO confundas kJ con kcal (toma siempre el valor en kcal).
-   - En "servingGrams", coloca el tamaño de 1 porción indicado arriba en la tabla (ej: si dice "Porción: 1 vaso (200 ml)", pon 200; si no se distingue, pon 100).
-   - En "name", coloca el nombre del producto si aparece en el envase o ingredientes (ej: "Yogurt Batido", "Leche Descremada", "Bebida Láctea"); si solo se ve la tabla, indica el tipo de alimento según sus ingredientes/nutrientes (nunca lo dejes vacío).
+   - En "servingGrams", coloca el tamaño de 1 porción indicado arriba en la tabla (si no se distingue, pon 100).
+   - En "name", coloca el nombre del producto si aparece en el envase o ingredientes; si solo se ve la tabla, indica el tipo de alimento según sus ingredientes/nutrientes.
 2. "barcode": si la imagen muestra principalmente un código de barras con sus dígitos (ej. 780...) y no la tabla nutricional. Devuelve los dígitos exactos en "barcode".
 3. "meal": si muestra un plato de comida o alimento sin tabla nutricional. Estima gramos totales en "servingGrams" y sus macros por cada 100 g.
 
@@ -2653,7 +2790,6 @@ Responde estrictamente en JSON con:
         .join('');
     }
 
-    // Análisis visual de foto corporal con Gemini Vision
     async function estimateBodyFatFromImagesWithGemini() {
       const p = appState.profile;
       const parts = [];
@@ -2811,25 +2947,31 @@ Responde estrictamente en JSON con:
     }
 
     // =========================================================================
-    // EVENTOS E INICIALIZACIÓN
+    // EVENTOS E INICIALIZACIÓN CON PERSISTENCIA UNIFICADA
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       $('btnStartNewUser').addEventListener('click', () => {
-        loadAccount('Apple');
-        appState.account.onboarded = false;
+        loadAccount('apple', 'Perfil local personalizado');
+        appState.onboardingCompleted = false;
+        saveAppState();
         switchMainView('profile');
       });
 
       document.querySelectorAll('.login-provider-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const provider = btn.dataset.loginProvider;
-          loadAccount(provider);
-          if (appState.account.onboarded) {
+          const providerType = normalizeAccountType(btn.dataset.loginProvider);
+          const alreadyExists = Boolean(localStorage.getItem(STORAGE_KEY_PREFIX + providerType));
+          loadAccount(providerType);
+          if (alreadyExists && appState.onboardingCompleted) {
+            saveAppState();
             switchMainView('today');
+            showToast(`Sesión local abierta (${getAccountDisplayLabel(providerType)})`);
           } else {
+            appState.onboardingCompleted = false;
+            saveAppState();
             switchMainView('profile');
+            showToast(`Perfil local listo (${getAccountDisplayLabel(providerType)})`);
           }
-          showToast(`Sesión iniciada (${provider})`);
         });
       });
 
@@ -3000,7 +3142,18 @@ Responde estrictamente en JSON con:
       });
 
       $('btnSaveProfileContinue').addEventListener('click', () => {
-        appState.account.onboarded = true;
+        const calc = computePhysiologyAndTargets();
+        appState.profile.dailyKcal = calc.targetKcal;
+        appState.profile.weeks = calc.weeks;
+        appState.goals.protPct = calc.protPct;
+        appState.goals.carbPct = calc.carbPct;
+        appState.goals.fatPct = calc.fatPct;
+        appState.goals.protGrams = calc.protGrams;
+        appState.goals.carbGrams = calc.carbGrams;
+        appState.goals.fatGrams = calc.fatGrams;
+        appState.goals.waterMl = calc.waterGoalMl;
+        appState.goals.fastingHours = calc.fastingGoalHours;
+        appState.onboardingCompleted = true;
         saveAppState();
         switchMainView('today');
         showToast('Plan nutricional guardado');
@@ -3077,13 +3230,14 @@ Responde estrictamente en JSON con:
       });
 
       $('btnToggleFasting').addEventListener('click', () => {
-        if (!appState.today.fastingActive) {
-          appState.today.fastingActive = true;
-          appState.today.fastingStartTs = Date.now();
+        if (!appState.fasting) appState.fasting = { active: false, startTs: null };
+        if (!appState.fasting.active) {
+          appState.fasting.active = true;
+          appState.fasting.startTs = Date.now();
           showToast('Ayuno iniciado');
         } else {
-          appState.today.fastingActive = false;
-          appState.today.fastingStartTs = null;
+          appState.fasting.active = false;
+          appState.fasting.startTs = null;
           showToast('Ayuno finalizado');
         }
         saveAppState();
@@ -3242,7 +3396,6 @@ Responde estrictamente en JSON con:
         if (picked) openDraftFood(picked, 'De tu catálogo');
       });
 
-      // Edición directa de nombre y valores base por 100 g/ml en la vista previa
       $('inputDraftFoodName').addEventListener('input', () => {
         if (draftFood) draftFood.name = $('inputDraftFoodName').value;
       });
@@ -3326,7 +3479,7 @@ Responde estrictamente en JSON con:
       });
 
       $('btnLogout').addEventListener('click', () => {
-        appState = null;
+        if (appState) saveAppState();
         switchMainView('auth');
       });
 
@@ -3336,6 +3489,8 @@ Responde estrictamente en JSON con:
         const newW = Number($('inputRecalibrateWeight').value);
         if (!newW || newW < 30 || newW > 300) return showToast('Peso inválido', true);
         appState.profile.currentWeightKg = newW;
+        const dayLog = getActiveDayLog();
+        dayLog.weightKg = newW;
         const label = new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'short' });
         appState.weightHistory.push({ date: label, weight: newW });
         saveAppState();
@@ -3393,6 +3548,9 @@ Responde estrictamente en JSON con:
         appState.goals.protPct = prot;
         appState.goals.carbPct = carb;
         appState.goals.fatPct = fat;
+        appState.goals.protGrams = Math.round((calc.targetKcal * (prot / 100)) / 4);
+        appState.goals.carbGrams = Math.round((calc.targetKcal * (carb / 100)) / 4);
+        appState.goals.fatGrams = Math.round((calc.targetKcal * (fat / 100)) / 9);
         saveAppState();
         if (!$('viewProfile').classList.contains('hidden')) renderProfileView();
         if (!$('viewSettings').classList.contains('hidden')) renderSettingsView();
@@ -3505,10 +3663,9 @@ Responde estrictamente en JSON con:
 
       $('btnSaveUserGeminiKey').addEventListener('click', () => {
         const keyVal = $('inputUserGeminiKey').value.trim();
-        if (!appState.settings) appState.settings = {};
-        appState.settings.userGeminiKey = keyVal;
+        if (appState) appState.geminiApiKey = keyVal;
         localStorage.setItem('user_gemini_free_key', keyVal);
-        saveAppState();
+        if (appState) saveAppState();
         $('apiKeyStatusBadge').textContent = keyVal ? 'Clave activa' : 'Sin clave externa';
         $('apiKeyStatusBadge').className = keyVal ? 'text-[10px] text-emerald-400 font-semibold' : 'text-[10px] text-zinc-500';
         showToast(keyVal ? 'Clave gratuita de IA guardada' : 'Clave eliminada');
@@ -3533,7 +3690,8 @@ Responde estrictamente en JSON con:
           try {
             const imported = JSON.parse(ev.target.result);
             if (!imported || !imported.profile) throw new Error('Archivo inválido');
-            appState = imported;
+            appState = normalizeLoadedState(imported, imported.activeAccountType || 'apple');
+            appState.onboardingCompleted = true;
             saveAppState();
             renderSettingsView();
             showToast('Respaldo restaurado correctamente');
@@ -3545,12 +3703,17 @@ Responde estrictamente en JSON con:
       });
 
       fastingIntervalId = setInterval(() => {
-        if (appState && appState.today && appState.today.fastingActive) {
+        if (appState && appState.fasting && appState.fasting.active) {
           updateFastingDisplay();
         }
       }, 30000);
 
-      switchMainView('auth');
+      // Al cargar o reiniciar la página: si ya existe un perfil guardado y onboardingCompleted === true, ir directo a 'Hoy'
+      if (tryAutoResumeSavedAccount()) {
+        switchMainView('today');
+      } else {
+        switchMainView('auth');
+      }
     });
   </script>
 </body>
